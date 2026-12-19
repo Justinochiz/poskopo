@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useContext } from 'react';
+import React, { useState, useEffect, useRef, useContext, useMemo } from 'react';
 import {
   View,
   Text,
@@ -41,12 +41,15 @@ import QuickProductModal from '../../Shared/QuickProductModal';
 import ProductImage from '../../Shared/ProductImage';
 import TactilePressable from '../../Shared/TactilePressable';
 import { rankProductsForSearch } from '../../utils/posSearch';
+import { useAppTheme } from '../../Context/Store/AppTheme';
 
 const TouchableOpacity = TactilePressable;
 
 const POSRegister = () => {
   const dispatch = useDispatch();
   const { width } = useWindowDimensions();
+  const { colors } = useAppTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const insets = useSafeAreaInsets();
   const isWide = width >= 1600;
   const gridColumns = width >= 1200 ? 10 : width >= 640 ? 3 : 2;
@@ -288,6 +291,18 @@ const POSRegister = () => {
   const renderProductTile = ({ item }) => {
     const stockStatus = getStockStatus(item);
     const expStatus = getExpirationStatus(item.expirationDate);
+    const stockColor = stockStatus.tone === 'out'
+      ? colors.danger
+      : stockStatus.tone === 'low'
+        ? colors.warning
+        : colors.success;
+    const stockSurface = stockStatus.tone === 'out'
+      ? colors.dangerSurface
+      : stockStatus.tone === 'low'
+        ? colors.warningSurface
+        : colors.successSurface;
+    const expColor = expStatus?.tone === 'warn' ? colors.warning : colors.danger;
+    const expSurface = expStatus?.tone === 'warn' ? colors.warningSurface : colors.dangerSurface;
     const inCartQty = qtyInCartMap.get(item.id) || 0;
     const outOfStock = item.countInStock <= 0;
     const firstTier =
@@ -307,8 +322,8 @@ const POSRegister = () => {
         onPress={() => handleProductTap(item)}
       >
         <View style={styles.tileTopRow}>
-          <View style={[styles.stockPill, { backgroundColor: stockStatus.bg }]}>
-            <Text style={[styles.stockPillText, { color: stockStatus.color }]} numberOfLines={1}>
+          <View style={[styles.stockPill, { backgroundColor: stockSurface }]}>
+            <Text style={[styles.stockPillText, { color: stockColor }]} numberOfLines={1}>
               {outOfStock ? 'OUT' : `${item.countInStock} left`}
             </Text>
           </View>
@@ -343,8 +358,8 @@ const POSRegister = () => {
             </View>
           )}
           {expStatus && expStatus.tone !== 'ok' && (
-            <View style={[styles.expTag, { backgroundColor: expStatus.bg }]}>
-              <Text style={[styles.expTagText, { color: expStatus.color }]} numberOfLines={1}>
+            <View style={[styles.expTag, { backgroundColor: expSurface }]}>
+              <Text style={[styles.expTagText, { color: expColor }]} numberOfLines={1}>
                 {expStatus.label}
               </Text>
             </View>
@@ -371,7 +386,7 @@ const POSRegister = () => {
       {/* Barcode & Search Bar */}
       <View       style={styles.scannerBar}>
         <View style={styles.searchWrap}>
-          <Ionicons name="barcode-outline" size={20} color="#0F766E" />
+          <Ionicons name="barcode-outline" size={20} color={colors.primary} />
           <TextInput
             ref={scanInputRef}
             style={styles.searchInput}
@@ -382,17 +397,17 @@ const POSRegister = () => {
             autoFocus={Platform.OS === 'web'}
             returnKeyType="done"
             placeholder="Scan barcode or search by name / SKU..."
-            placeholderTextColor="#9CA3AF"
+            placeholderTextColor={colors.secondaryText}
           />
           {!!scanInput && (
             <TouchableOpacity onPress={() => setScanInput('')}>
-              <Ionicons name="close-circle" size={18} color="#9CA3AF" />
+              <Ionicons name="close-circle" size={18} color={colors.secondaryText} />
             </TouchableOpacity>
           )}
         </View>
 
         <TouchableOpacity style={styles.scanBtn} onPress={() => setCameraModalOpen(true)}>
-          <Ionicons name="camera-outline" size={20} color="#FFFFFF" />
+          <Ionicons name="camera-outline" size={20} color={colors.primaryText} />
           {isWide && <Text style={styles.scanBtnText}>Camera</Text>}
         </TouchableOpacity>
 
@@ -401,7 +416,7 @@ const POSRegister = () => {
             style={styles.parkedBtn}
             onPress={() => setParkedModalOpen(true)}
           >
-            <Ionicons name="pause-outline" size={18} color="#B45309" />
+            <Ionicons name="pause-outline" size={18} color={colors.warning} />
             <Text style={styles.parkedBtnText}>{parkedCarts.length}</Text>
           </TouchableOpacity>
         )}
@@ -413,7 +428,7 @@ const POSRegister = () => {
           <Ionicons
             name={scannerLock ? 'lock-closed-outline' : 'lock-open-outline'}
             size={18}
-            color={scannerLock ? '#0F766E' : '#6B7280'}
+            color={scannerLock ? colors.primary : colors.secondaryText}
           />
         </TouchableOpacity>
 
@@ -421,7 +436,7 @@ const POSRegister = () => {
           style={styles.helpBtn}
           onPress={() => setShowSampleCodes((prev) => !prev)}
         >
-          <Ionicons name="flash-outline" size={18} color="#0369A1" />
+          <Ionicons name="flash-outline" size={18} color={colors.info} />
         </TouchableOpacity>
       </View>
 
@@ -443,14 +458,26 @@ const POSRegister = () => {
                   <Text style={styles.suggestionName} numberOfLines={1}>
                     {item.name}
                   </Text>
-                  <Text style={[styles.suggestionStock, { color: stockStatus.color }]} numberOfLines={1}>
+                  <Text
+                    style={[
+                      styles.suggestionStock,
+                      {
+                        color: stockStatus.tone === 'out'
+                          ? colors.danger
+                          : stockStatus.tone === 'low'
+                            ? colors.warning
+                            : colors.success,
+                      },
+                    ]}
+                    numberOfLines={1}
+                  >
                     {item.countInStock} available
                   </Text>
                 </View>
                 <Text style={styles.suggestionPrice}>
                   {formatCurrency(item.price, currencySymbol)}
                 </Text>
-                <Ionicons name="add-circle" size={24} color="#0F766E" />
+                <Ionicons name="add-circle" size={24} color={colors.primary} />
               </TactilePressable>
             );
           })}
@@ -474,10 +501,10 @@ const POSRegister = () => {
                 </TouchableOpacity>
               ))}
               <TouchableOpacity
-                style={[styles.sampleChip, { backgroundColor: '#FEF3C7' }]}
+                style={[styles.sampleChip, { backgroundColor: colors.warningSurface }]}
                 onPress={() => handleBarcodeSubmit('9990001112223')}
               >
-                <Text style={[styles.sampleChipText, { color: '#92400E' }]}>
+                <Text style={[styles.sampleChipText, { color: colors.warning }]}>
                   Unknown Barcode
                 </Text>
               </TouchableOpacity>
@@ -536,7 +563,7 @@ const POSRegister = () => {
       {scanInput.trim() ? (
         searchMatches.length === 0 && (
           <View style={styles.emptyCatalog}>
-            <Ionicons name="cube-outline" size={40} color="#9CA3AF" />
+            <Ionicons name="cube-outline" size={40} color={colors.secondaryText} />
             <Text style={styles.emptyCatalogText}>No matching products</Text>
           </View>
         )
@@ -552,7 +579,7 @@ const POSRegister = () => {
           showsVerticalScrollIndicator={false}
           ListEmptyComponent={
             <View style={styles.emptyCatalog}>
-              <Ionicons name="cube-outline" size={40} color="#9CA3AF" />
+              <Ionicons name="cube-outline" size={40} color={colors.secondaryText} />
               <Text style={styles.emptyCatalogText}>No matching products</Text>
             </View>
           }
@@ -593,7 +620,7 @@ const POSRegister = () => {
           <TouchableOpacity
             style={[
               styles.mobilePayBtn,
-              cartTotals.items.length === 0 && { backgroundColor: '#9CA3AF' },
+              cartTotals.items.length === 0 && { backgroundColor: colors.secondaryText },
             ]}
             disabled={cartTotals.items.length === 0}
             onPress={() => setPaymentModalOpen(true)}
@@ -618,7 +645,7 @@ const POSRegister = () => {
           <View style={styles.mobileModalTop}>
             <Text style={styles.mobileModalHeading}>Current Cart</Text>
             <TouchableOpacity onPress={() => setMobileCartOpen(false)}>
-              <Ionicons name="close" size={26} color="#111827" />
+              <Ionicons name="close" size={26} color={colors.text} />
             </TouchableOpacity>
           </View>
           <CartPanel
@@ -643,7 +670,7 @@ const POSRegister = () => {
             <View style={styles.mobileModalTop}>
               <Text style={styles.mobileModalHeading}>Parked Carts (Hold)</Text>
               <TouchableOpacity onPress={() => setParkedModalOpen(false)}>
-                <Ionicons name="close" size={24} color="#111827" />
+                <Ionicons name="close" size={24} color={colors.text} />
               </TouchableOpacity>
             </View>
             <ScrollView style={{ maxHeight: 340 }}>
@@ -672,7 +699,7 @@ const POSRegister = () => {
                     <TouchableOpacity
                       onPress={() => dispatch(discardParkedCart(park.id))}
                     >
-                      <Ionicons name="trash-outline" size={18} color="#DC2626" />
+                      <Ionicons name="trash-outline" size={18} color={colors.danger} />
                     </TouchableOpacity>
                   </View>
                 );
@@ -724,8 +751,8 @@ const POSRegister = () => {
   );
 };
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#F1F5F9' },
+const createStyles = (colors) => StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.background },
   body: { flex: 1, padding: 12 },
   bodyWide: { flexDirection: 'row', gap: 14 },
   catalogPane: { flex: 3 },
@@ -743,14 +770,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 12,
     borderWidth: 1.5,
-    borderColor: '#CBD5E1',
+    borderColor: colors.border,
     paddingHorizontal: 12,
     height: 48,
   },
-  searchInput: { flex: 1, minWidth: 0, fontSize: 16, color: '#0F172A', paddingVertical: 6 },
+  searchInput: { flex: 1, minWidth: 0, fontSize: 16, color: colors.text, paddingVertical: 6 },
   scanBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -758,9 +785,9 @@ const styles = StyleSheet.create({
     height: 48,
     paddingHorizontal: 14,
     borderRadius: 12,
-    backgroundColor: '#0F766E',
+    backgroundColor: colors.primary,
   },
-  scanBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 13 },
+  scanBtnText: { color: colors.primaryText, fontWeight: '700', fontSize: 13 },
   parkedBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -768,69 +795,69 @@ const styles = StyleSheet.create({
     height: 48,
     paddingHorizontal: 12,
     borderRadius: 12,
-    backgroundColor: '#FEF3C7',
+    backgroundColor: colors.warningSurface,
     borderWidth: 1,
-    borderColor: '#F59E0B',
+    borderColor: colors.warning,
   },
-  parkedBtnText: { fontWeight: '800', color: '#B45309', fontSize: 13 },
+  parkedBtnText: { fontWeight: '800', color: colors.warning, fontSize: 13 },
   lockBtn: {
     height: 48,
     width: 44,
     borderRadius: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  lockBtnActive: { backgroundColor: '#CCFBF1', borderColor: '#0F766E' },
+  lockBtnActive: { backgroundColor: colors.primarySurface, borderColor: colors.primary },
   helpBtn: {
     height: 48,
     width: 44,
     borderRadius: 12,
-    backgroundColor: '#E0F2FE',
+    backgroundColor: colors.infoSurface,
     alignItems: 'center',
     justifyContent: 'center',
   },
   sampleStrip: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 10,
     padding: 10,
     marginBottom: 8,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
   },
-  sampleLabel: { fontSize: 11, fontWeight: '700', color: '#475569', marginBottom: 6 },
+  sampleLabel: { fontSize: 11, fontWeight: '700', color: colors.secondaryText, marginBottom: 6 },
   sampleChip: {
-    backgroundColor: '#E0F2FE',
+    backgroundColor: colors.infoSurface,
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 16,
   },
-  sampleChipText: { fontSize: 11, fontWeight: '600', color: '#0369A1' },
+  sampleChipText: { fontSize: 11, fontWeight: '600', color: colors.info },
   catRow: { marginBottom: 10 },
   catChip: {
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 20,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: colors.border,
     marginRight: 8,
   },
-  catChipActive: { backgroundColor: '#0F766E', borderColor: '#0F766E' },
-  tingiChipActive: { backgroundColor: '#D97706', borderColor: '#D97706' },
-  catText: { fontSize: 12, fontWeight: '700', color: '#334155' },
-  catTextActive: { color: '#FFFFFF' },
+  catChipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+  tingiChipActive: { backgroundColor: colors.warningAction, borderColor: colors.warningAction },
+  catText: { fontSize: 12, fontWeight: '700', color: colors.text },
+  catTextActive: { color: colors.primaryText },
   tile: {
     flex: 1,
     minWidth: 0,
     minHeight: 132,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 14,
     padding: 12,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: colors.border,
     justifyContent: 'space-between',
   },
   tileDense: { padding: 6, minHeight: 124 },
@@ -847,32 +874,32 @@ const styles = StyleSheet.create({
   stockPill: { flexShrink: 0, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10 },
   stockPillText: { fontSize: 10, fontWeight: '800', fontVariant: ['tabular-nums'] },
   inCartBadge: {
-    backgroundColor: '#0F766E',
+    backgroundColor: colors.primary,
     borderRadius: 10,
     paddingHorizontal: 8,
     paddingVertical: 3,
   },
-  inCartText: { color: '#FFFFFF', fontSize: 11, fontWeight: '800' },
+  inCartText: { color: colors.primaryText, fontSize: 11, fontWeight: '800' },
   tileImage: {
     width: '100%',
     aspectRatio: 1,
     marginVertical: 4,
     borderRadius: 8,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: colors.mutedSurface,
   },
   tileName: {
     width: '100%',
     minWidth: 0,
     fontSize: 14,
     fontWeight: '800',
-    color: '#0F172A',
+    color: colors.text,
     minHeight: 36,
   },
   tagRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginTop: 4 },
-  tingiTag: { backgroundColor: '#FEF3C7', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6 },
-  tingiTagText: { fontSize: 10, fontWeight: '700', color: '#B45309' },
-  tierTag: { backgroundColor: '#DCFCE7', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6 },
-  tierTagText: { fontSize: 10, fontWeight: '700', color: '#15803D' },
+  tingiTag: { backgroundColor: colors.warningSurface, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6 },
+  tingiTagText: { fontSize: 10, fontWeight: '700', color: colors.warning },
+  tierTag: { backgroundColor: colors.successSurface, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6 },
+  tierTagText: { fontSize: 10, fontWeight: '700', color: colors.success },
   expTag: { paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6 },
   expTagText: { fontSize: 10, fontWeight: '700' },
   tileFooter: {
@@ -889,7 +916,7 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     fontSize: 18,
     fontWeight: '900',
-    color: '#0F766E',
+    color: colors.primary,
     fontVariant: ['tabular-nums'],
   },
   tilePriceDense: { fontSize: 13 },
@@ -900,17 +927,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 6,
-    backgroundColor: '#CCFBF1',
+    backgroundColor: colors.primarySurface,
     borderRadius: 7,
   },
-  addActionText: { color: '#0F766E', fontSize: 10, fontWeight: '800' },
+  addActionText: { color: colors.primary, fontSize: 10, fontWeight: '800' },
   suggestionList: {
     maxHeight: 290,
     marginBottom: 8,
     padding: 4,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: colors.border,
     borderRadius: 12,
     gap: 4,
   },
@@ -921,26 +948,26 @@ const styles = StyleSheet.create({
     padding: 8,
     minHeight: 56,
     borderRadius: 8,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
   },
   suggestionImage: { width: 42, height: 42, borderRadius: 6 },
   suggestionInfo: { flex: 1, minWidth: 0 },
-  suggestionName: { color: '#0F172A', fontSize: 13, fontWeight: '800' },
+  suggestionName: { color: colors.text, fontSize: 13, fontWeight: '800' },
   suggestionStock: { fontSize: 11, fontWeight: '700', marginTop: 3 },
   suggestionPrice: {
-    color: '#0F766E',
+    color: colors.primary,
     fontSize: 14,
     fontWeight: '900',
     fontVariant: ['tabular-nums'],
   },
   emptyCatalog: { alignItems: 'center', justifyContent: 'center', paddingVertical: 48 },
-  emptyCatalogText: { color: '#64748B', marginTop: 8, fontWeight: '600' },
+  emptyCatalogText: { color: colors.secondaryText, marginTop: 8, fontWeight: '600' },
   mobileBar: {
     position: 'absolute',
     bottom: 10,
     left: 12,
     right: 12,
-    backgroundColor: '#0F172A',
+    backgroundColor: colors.surface,
     borderRadius: 16,
     paddingHorizontal: 14,
     paddingVertical: 11,
@@ -954,29 +981,29 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#0F766E',
+    backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  mobileCountText: { color: '#FFFFFF', fontWeight: '800', fontSize: 15 },
-  mobileBarTitle: { color: '#CBD5E1', fontSize: 11, fontWeight: '600' },
-  mobileBarTotal: { color: '#FFFFFF', fontSize: 18, fontWeight: '900' },
+  mobileCountText: { color: colors.primaryText, fontWeight: '800', fontSize: 15 },
+  mobileBarTitle: { color: colors.secondaryText, fontSize: 11, fontWeight: '600' },
+  mobileBarTotal: { color: colors.text, fontSize: 18, fontWeight: '900' },
   mobilePayBtn: {
-    backgroundColor: '#10B981',
+    backgroundColor: colors.primary,
     paddingHorizontal: 22,
     minHeight: 48,
     justifyContent: 'center',
     borderRadius: 12,
   },
-  mobilePayText: { color: '#FFFFFF', fontWeight: '800', fontSize: 15 },
-  mobileModalWrap: { flex: 1, backgroundColor: '#F1F5F9', padding: 12, paddingTop: 40 },
+  mobilePayText: { color: colors.primaryText, fontWeight: '800', fontSize: 15 },
+  mobileModalWrap: { flex: 1, backgroundColor: colors.background, padding: 12, paddingTop: 40 },
   mobileModalTop: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 10,
   },
-  mobileModalHeading: { fontSize: 20, fontWeight: '800', color: '#0F172A' },
+  mobileModalHeading: { fontSize: 20, fontWeight: '800', color: colors.text },
   parkedBackdrop: {
     flex: 1,
     backgroundColor: 'rgba(15, 23, 42, 0.55)',
@@ -987,7 +1014,7 @@ const styles = StyleSheet.create({
   parkedCard: {
     width: '100%',
     maxWidth: 420,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 18,
   },
@@ -997,17 +1024,17 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: colors.border,
   },
-  parkTitle: { fontSize: 14, fontWeight: '700', color: '#0F172A' },
-  parkSub: { fontSize: 11, color: '#64748B', marginTop: 2 },
+  parkTitle: { fontSize: 14, fontWeight: '700', color: colors.text },
+  parkSub: { fontSize: 11, color: colors.secondaryText, marginTop: 2 },
   resumeBtn: {
-    backgroundColor: '#0F766E',
+    backgroundColor: colors.primary,
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: 8,
   },
-  resumeBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 12 },
+  resumeBtnText: { color: colors.primaryText, fontWeight: '700', fontSize: 12 },
 });
 
 export default POSRegister;

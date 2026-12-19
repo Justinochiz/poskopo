@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   Modal,
   View,
@@ -16,8 +16,11 @@ import {
   formatReceiptText,
   getPaymentMethodLabel,
 } from '../utils/posCalculations';
+import { useAppTheme } from '../Context/Store/AppTheme';
 
 const ReceiptModal = ({ visible, transaction, currencySymbol = '₱', onClose }) => {
+  const { colors } = useAppTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   if (!transaction) return null;
 
   const handleShareReceipt = async () => {
@@ -56,7 +59,7 @@ const ReceiptModal = ({ visible, transaction, currencySymbol = '₱', onClose })
         <View style={styles.card}>
           <View style={styles.badgeRow}>
             <View style={styles.successBadge}>
-              <Ionicons name="checkmark-circle" size={28} color="#059669" />
+              <Ionicons name="checkmark-circle" size={28} color={colors.success} />
             </View>
             <Text style={styles.heading}>Sale Completed</Text>
             <Text style={styles.subHeading}>{transaction.receiptNumber}</Text>
@@ -99,7 +102,7 @@ const ReceiptModal = ({ visible, transaction, currencySymbol = '₱', onClose })
             {transaction.discountAmount > 0 && (
               <View style={styles.summaryRow}>
                 <Text style={styles.summaryLabel}>Discount</Text>
-                <Text style={[styles.summaryValue, { color: '#DC2626' }]}>
+                <Text style={[styles.summaryValue, { color: colors.danger }]}>
                   -{formatCurrency(transaction.discountAmount, currencySymbol)}
                 </Text>
               </View>
@@ -130,7 +133,7 @@ const ReceiptModal = ({ visible, transaction, currencySymbol = '₱', onClose })
                 </View>
                 <View style={styles.summaryRow}>
                   <Text style={styles.summaryLabel}>Change</Text>
-                  <Text style={[styles.summaryValue, { color: '#059669', fontWeight: '700' }]}>
+                  <Text style={[styles.summaryValue, { color: colors.success, fontWeight: '700' }]}>
                     {formatCurrency(transaction.changeDue, currencySymbol)}
                   </Text>
                 </View>
@@ -144,14 +147,14 @@ const ReceiptModal = ({ visible, transaction, currencySymbol = '₱', onClose })
 
           <View style={styles.actions}>
             <TouchableOpacity style={styles.secondaryBtn} onPress={handleShareReceipt}>
-              <Ionicons name="share-outline" size={18} color="#0F766E" />
+              <Ionicons name="share-outline" size={18} color={colors.primary} />
               <Text style={styles.secondaryText}>
                 {Platform.OS === 'web' ? 'Copy' : 'Share'}
               </Text>
             </TouchableOpacity>
             {Platform.OS === 'web' && (
               <TouchableOpacity style={styles.secondaryBtn} onPress={handlePrint}>
-                <Ionicons name="print-outline" size={18} color="#0F766E" />
+                <Ionicons name="print-outline" size={18} color={colors.primary} />
                 <Text style={styles.secondaryText}>Print</Text>
               </TouchableOpacity>
             )}
@@ -165,7 +168,7 @@ const ReceiptModal = ({ visible, transaction, currencySymbol = '₱', onClose })
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   backdrop: {
     flex: 1,
     backgroundColor: 'rgba(15, 23, 42, 0.6)',
@@ -177,7 +180,7 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 420,
     maxHeight: '90%',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 18,
   },
@@ -186,18 +189,18 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: colors.successSurface,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 6,
   },
-  heading: { fontSize: 18, fontWeight: '700', color: '#111827' },
-  subHeading: { fontSize: 13, color: '#6B7280', fontWeight: '600', marginTop: 2 },
+  heading: { fontSize: 18, fontWeight: '700', color: colors.text },
+  subHeading: { fontSize: 13, color: colors.secondaryText, fontWeight: '600', marginTop: 2 },
   receiptPaper: {
-    backgroundColor: '#F9FAFB',
+    backgroundColor: colors.mutedSurface,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: colors.border,
     padding: 14,
     marginBottom: 14,
   },
@@ -206,13 +209,13 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     fontSize: 15,
     letterSpacing: 1,
-    color: '#111827',
+    color: colors.text,
   },
-  metaText: { textAlign: 'center', fontSize: 12, color: '#6B7280', marginTop: 2 },
+  metaText: { textAlign: 'center', fontSize: 12, color: colors.secondaryText, marginTop: 2 },
   dashedDivider: {
     borderBottomWidth: 1,
     borderStyle: 'dashed',
-    borderColor: '#D1D5DB',
+    borderColor: colors.border,
     marginVertical: 10,
   },
   lineRow: {
@@ -221,25 +224,25 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     marginBottom: 8,
   },
-  itemName: { fontSize: 14, fontWeight: '600', color: '#111827' },
-  itemSub: { fontSize: 12, color: '#6B7280' },
-  itemTotal: { fontSize: 14, fontWeight: '600', color: '#111827' },
+  itemName: { fontSize: 14, fontWeight: '600', color: colors.text },
+  itemSub: { fontSize: 12, color: colors.secondaryText },
+  itemTotal: { fontSize: 14, fontWeight: '600', color: colors.text },
   summaryRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     marginBottom: 4,
   },
-  summaryLabel: { fontSize: 13, color: '#4B5563' },
-  summaryValue: { fontSize: 13, color: '#111827' },
+  summaryLabel: { fontSize: 13, color: colors.secondaryText },
+  summaryValue: { fontSize: 13, color: colors.text },
   grandRow: {
     marginTop: 6,
     paddingTop: 6,
     borderTopWidth: 1,
-    borderTopColor: '#E5E7EB',
+    borderTopColor: colors.border,
   },
-  grandLabel: { fontSize: 16, fontWeight: '800', color: '#111827' },
-  grandValue: { fontSize: 16, fontWeight: '800', color: '#111827' },
-  noteText: { marginTop: 8, fontSize: 12, color: '#6B7280', fontStyle: 'italic' },
+  grandLabel: { fontSize: 16, fontWeight: '800', color: colors.text },
+  grandValue: { fontSize: 16, fontWeight: '800', color: colors.text },
+  noteText: { marginTop: 8, fontSize: 12, color: colors.secondaryText, fontStyle: 'italic' },
   actions: { flexDirection: 'row', gap: 8 },
   secondaryBtn: {
     flexDirection: 'row',
@@ -250,18 +253,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#0F766E',
+    borderColor: colors.primary,
   },
-  secondaryText: { color: '#0F766E', fontWeight: '700' },
+  secondaryText: { color: colors.primary, fontWeight: '700' },
   primaryBtn: {
     flex: 1,
     paddingVertical: 12,
     borderRadius: 10,
-    backgroundColor: '#0F766E',
+    backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  primaryText: { color: '#FFFFFF', fontWeight: '700', fontSize: 15 },
+  primaryText: { color: colors.primaryText, fontWeight: '700', fontSize: 15 },
 });
 
 export default ReceiptModal;

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   Modal,
   View,
@@ -9,6 +9,7 @@ import {
   ScrollView,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useAppTheme } from '../Context/Store/AppTheme';
 
 /**
  * Allows instant registration of an unknown scanned barcode right from the POS Register.
@@ -20,6 +21,8 @@ const QuickProductModal = ({
   onClose,
   onSave,
 }) => {
+  const { colors } = useAppTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const [name, setName] = useState('');
   const [brand, setBrand] = useState('');
   const [barcode, setBarcode] = useState('');
@@ -80,7 +83,7 @@ const QuickProductModal = ({
           <View style={styles.header}>
             <Text style={styles.title}>Quick Add Scanned Product</Text>
             <TouchableOpacity onPress={onClose}>
-              <Ionicons name="close" size={22} color="#374151" />
+              <Ionicons name="close" size={22} color={colors.text} />
             </TouchableOpacity>
           </View>
 
@@ -91,6 +94,7 @@ const QuickProductModal = ({
               value={barcode}
               onChangeText={setBarcode}
               placeholder="Scan or type barcode"
+              placeholderTextColor={colors.secondaryText}
             />
 
             <Text style={styles.label}>Product Name *</Text>
@@ -99,6 +103,7 @@ const QuickProductModal = ({
               value={name}
               onChangeText={setName}
               placeholder="e.g. Bottled Water 500ml"
+              placeholderTextColor={colors.secondaryText}
               autoFocus
             />
 
@@ -111,6 +116,7 @@ const QuickProductModal = ({
                   onChangeText={setPrice}
                   keyboardType="decimal-pad"
                   placeholder="0.00"
+                  placeholderTextColor={colors.secondaryText}
                 />
               </View>
               <View style={{ flex: 1 }}>
@@ -121,6 +127,7 @@ const QuickProductModal = ({
                   onChangeText={setStock}
                   keyboardType="number-pad"
                   placeholder="10"
+                  placeholderTextColor={colors.secondaryText}
                 />
               </View>
             </View>
@@ -131,6 +138,7 @@ const QuickProductModal = ({
               value={brand}
               onChangeText={setBrand}
               placeholder="Optional brand"
+              placeholderTextColor={colors.secondaryText}
             />
 
             {categories.length > 0 && (
@@ -178,7 +186,7 @@ const QuickProductModal = ({
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   backdrop: {
     flex: 1,
     backgroundColor: 'rgba(15, 23, 42, 0.55)',
@@ -190,7 +198,7 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 440,
     maxHeight: '90%',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 18,
   },
@@ -200,17 +208,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 10,
   },
-  title: { fontSize: 18, fontWeight: '700', color: '#111827' },
-  label: { fontSize: 12, fontWeight: '600', color: '#4B5563', marginTop: 10, marginBottom: 4 },
+  title: { fontSize: 18, fontWeight: '700', color: colors.text },
+  label: { fontSize: 12, fontWeight: '600', color: colors.secondaryText, marginTop: 10, marginBottom: 4 },
   input: {
     borderWidth: 1,
-    borderColor: '#D1D5DB',
+    borderColor: colors.border,
     borderRadius: 10,
     paddingHorizontal: 12,
     paddingVertical: 10,
     fontSize: 14,
-    color: '#111827',
-    backgroundColor: '#F9FAFB',
+    color: colors.text,
+    backgroundColor: colors.mutedSurface,
   },
   row: { flexDirection: 'row', gap: 10 },
   chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4 },
@@ -218,30 +226,30 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 16,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: colors.mutedSurface,
   },
-  chipActive: { backgroundColor: '#0F766E' },
-  chipText: { fontSize: 12, color: '#374151', fontWeight: '600' },
-  chipTextActive: { color: '#FFFFFF' },
-  error: { color: '#DC2626', fontSize: 13, marginTop: 10, fontWeight: '600' },
+  chipActive: { backgroundColor: colors.primary },
+  chipText: { fontSize: 12, color: colors.text, fontWeight: '600' },
+  chipTextActive: { color: colors.primaryText },
+  error: { color: colors.danger, fontSize: 13, marginTop: 10, fontWeight: '600' },
   footer: { flexDirection: 'row', gap: 10, marginTop: 16 },
   cancelBtn: {
     flex: 1,
     paddingVertical: 12,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#D1D5DB',
+    borderColor: colors.border,
     alignItems: 'center',
   },
-  cancelText: { fontWeight: '600', color: '#374151' },
+  cancelText: { fontWeight: '600', color: colors.text },
   saveBtn: {
     flex: 2,
     paddingVertical: 12,
     borderRadius: 10,
-    backgroundColor: '#0F766E',
+    backgroundColor: colors.primary,
     alignItems: 'center',
   },
-  saveText: { fontWeight: '700', color: '#FFFFFF' },
+  saveText: { fontWeight: '700', color: colors.primaryText },
 });
 
 export default QuickProductModal;

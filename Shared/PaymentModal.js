@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   Modal,
   View,
@@ -13,6 +13,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import Toast from 'react-native-toast-message';
 import { saveUtangCustomer } from '../Redux/Actions/posActions';
 import { formatCurrency, roundMoney } from '../utils/posCalculations';
+import { useAppTheme } from '../Context/Store/AppTheme';
 
 const PAYMENT_METHODS = [
   { id: 'Cash', label: 'Cash', icon: 'cash-outline' },
@@ -24,6 +25,8 @@ const PH_CASH_DENOMINATIONS = [20, 50, 100, 200, 500, 1000];
 
 const PaymentModal = ({ visible, total, currencySymbol = '₱', onClose, onConfirm }) => {
   const dispatch = useDispatch();
+  const { colors } = useAppTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const utangCustomers = useSelector((state) => state.pos.utangCustomers || []);
 
   const [method, setMethod] = useState('Cash');
@@ -103,7 +106,7 @@ const PaymentModal = ({ visible, total, currencySymbol = '₱', onClose, onConfi
           <View style={styles.header}>
             <Text style={styles.title}>Complete Payment</Text>
             <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-              <Ionicons name="close" size={22} color="#374151" />
+              <Ionicons name="close" size={22} color={colors.text} />
             </TouchableOpacity>
           </View>
 
@@ -129,9 +132,19 @@ const PaymentModal = ({ visible, total, currencySymbol = '₱', onClose, onConfi
                     <Ionicons
                       name={m.icon}
                       size={20}
-                      color={active ? '#FFFFFF' : '#374151'}
+                      color={
+                        active
+                          ? m.id === 'Utang' ? colors.warningActionText : colors.primaryText
+                          : colors.text
+                      }
                     />
-                    <Text style={[styles.methodText, active && styles.methodTextActive]}>
+                    <Text
+                      style={[
+                        styles.methodText,
+                        active && styles.methodTextActive,
+                        active && m.id === 'Utang' && { color: colors.warningActionText },
+                      ]}
+                    >
                       {m.label}
                     </Text>
                   </TouchableOpacity>
@@ -149,6 +162,7 @@ const PaymentModal = ({ visible, total, currencySymbol = '₱', onClose, onConfi
                   keyboardType="decimal-pad"
                   selectTextOnFocus
                   placeholder="0.00"
+                  placeholderTextColor={colors.secondaryText}
                 />
 
                 <View style={styles.presetRow}>
@@ -210,6 +224,7 @@ const PaymentModal = ({ visible, total, currencySymbol = '₱', onClose, onConfi
                       value={newSukiName}
                       onChangeText={setNewSukiName}
                       placeholder="Customer name"
+                      placeholderTextColor={colors.secondaryText}
                     />
                     <View style={{ flexDirection: 'row', gap: 8 }}>
                       <TextInput
@@ -218,6 +233,7 @@ const PaymentModal = ({ visible, total, currencySymbol = '₱', onClose, onConfi
                         onChangeText={setNewSukiLimit}
                         keyboardType="numeric"
                         placeholder="Credit limit (1000)"
+                        placeholderTextColor={colors.secondaryText}
                       />
                       <TouchableOpacity
                         style={styles.saveSukiBtn}
@@ -240,14 +256,17 @@ const PaymentModal = ({ visible, total, currencySymbol = '₱', onClose, onConfi
                           onPress={() => setSelectedSukiId(suki.id)}
                         >
                           <Text
-                            style={[styles.sukiName, active && { color: '#FFFFFF' }]}
+                            style={[
+                              styles.sukiName,
+                              active && { color: colors.warningActionText },
+                            ]}
                           >
                             {suki.name}
                           </Text>
                           <Text
                             style={[
                               styles.sukiBal,
-                              active && { color: '#FEF3C7' },
+                              active && { color: colors.warningActionText },
                             ]}
                           >
                             Balance: {formatCurrency(suki.balance, currencySymbol)} /{' '}
@@ -279,7 +298,7 @@ const PaymentModal = ({ visible, total, currencySymbol = '₱', onClose, onConfi
                     <Text
                       style={[
                         styles.changeValue,
-                        exceedsLimit ? styles.changeWarnText : { color: '#B45309' },
+                        exceedsLimit ? styles.changeWarnText : styles.utangPreviewText,
                       ]}
                     >
                       {formatCurrency(projectedUtang, currencySymbol)}
@@ -295,6 +314,7 @@ const PaymentModal = ({ visible, total, currencySymbol = '₱', onClose, onConfi
               value={note}
               onChangeText={setNote}
               placeholder="Optional payment note"
+              placeholderTextColor={colors.secondaryText}
             />
           </ScrollView>
 
@@ -305,14 +325,23 @@ const PaymentModal = ({ visible, total, currencySymbol = '₱', onClose, onConfi
             <TouchableOpacity
               style={[
                 styles.confirmBtn,
-                method === 'Utang' && { backgroundColor: '#D97706' },
+                method === 'Utang' && { backgroundColor: colors.warningAction },
                 !canSubmit && styles.confirmBtnDisabled,
               ]}
               disabled={!canSubmit}
               onPress={handleConfirm}
             >
-              <Ionicons name="checkmark-circle-outline" size={20} color="#FFFFFF" />
-              <Text style={styles.confirmText}>
+              <Ionicons
+                name="checkmark-circle-outline"
+                size={20}
+                color={method === 'Utang' ? colors.warningActionText : colors.primaryText}
+              />
+              <Text
+                style={[
+                  styles.confirmText,
+                  method === 'Utang' && { color: colors.warningActionText },
+                ]}
+              >
                 {submitting
                   ? 'Processing...'
                   : method === 'Utang'
@@ -327,7 +356,7 @@ const PaymentModal = ({ visible, total, currencySymbol = '₱', onClose, onConfi
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   backdrop: {
     flex: 1,
     backgroundColor: 'rgba(15, 23, 42, 0.55)',
@@ -339,7 +368,7 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 480,
     maxHeight: '92%',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 18,
     padding: 20,
     elevation: 10,
@@ -350,21 +379,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 12,
   },
-  title: { fontSize: 19, fontWeight: '800', color: '#0F172A' },
+  title: { fontSize: 19, fontWeight: '800', color: colors.text },
   closeBtn: { padding: 4 },
   totalBox: {
-    backgroundColor: '#F1F5F9',
+    backgroundColor: colors.mutedSurface,
     borderRadius: 12,
     padding: 14,
     alignItems: 'center',
     marginBottom: 14,
   },
-  totalLabel: { fontSize: 12, color: '#64748B', fontWeight: '700' },
-  totalValue: { fontSize: 30, fontWeight: '900', color: '#0F172A', marginTop: 2 },
+  totalLabel: { fontSize: 12, color: colors.secondaryText, fontWeight: '700' },
+  totalValue: { fontSize: 30, fontWeight: '900', color: colors.text, marginTop: 2 },
   sectionLabel: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#334155',
+    color: colors.text,
     marginBottom: 6,
     marginTop: 8,
   },
@@ -378,37 +407,37 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
-    backgroundColor: '#FFFFFF',
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
   },
-  methodBtnActive: { backgroundColor: '#0F766E', borderColor: '#0F766E' },
-  methodBtnWarn: { backgroundColor: '#D97706', borderColor: '#D97706' },
-  methodText: { fontWeight: '700', color: '#334155', fontSize: 12 },
-  methodTextActive: { color: '#FFFFFF' },
+  methodBtnActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+  methodBtnWarn: { backgroundColor: colors.warningAction, borderColor: colors.warningAction },
+  methodText: { fontWeight: '700', color: colors.text, fontSize: 12 },
+  methodTextActive: { color: colors.primaryText },
   cashSection: { marginBottom: 8 },
   tenderInput: {
     borderWidth: 1.5,
-    borderColor: '#0F766E',
+    borderColor: colors.primary,
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontSize: 24,
     fontWeight: '800',
-    color: '#0F172A',
-    backgroundColor: '#F8FAFC',
+    color: colors.text,
+    backgroundColor: colors.mutedSurface,
   },
   presetRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 },
   presetChip: {
     paddingHorizontal: 14,
     paddingVertical: 9,
     borderRadius: 12,
-    backgroundColor: '#E0F2FE',
+    backgroundColor: colors.infoSurface,
     borderWidth: 1,
-    borderColor: '#BAE6FD',
+    borderColor: colors.info,
   },
-  exactChip: { backgroundColor: '#CCFBF1', borderColor: '#5EEAD4' },
-  exactChipText: { color: '#0F766E', fontWeight: '800', fontSize: 13 },
-  presetText: { color: '#0369A1', fontWeight: '800', fontSize: 13 },
+  exactChip: { backgroundColor: colors.primarySurface, borderColor: colors.primary },
+  exactChipText: { color: colors.primary, fontWeight: '800', fontSize: 13 },
+  presetText: { color: colors.info, fontWeight: '800', fontSize: 13 },
   changeBox: {
     marginTop: 12,
     borderRadius: 12,
@@ -417,56 +446,57 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  changeBoxOk: { backgroundColor: '#ECFDF5' },
-  changeBoxWarn: { backgroundColor: '#FEF2F2' },
-  utangPreviewOk: { backgroundColor: '#FEF3C7' },
-  changeLabel: { fontSize: 14, fontWeight: '700', color: '#334155' },
-  utangLimitSub: { fontSize: 11, color: '#64748B', marginTop: 2 },
+  changeBoxOk: { backgroundColor: colors.successSurface },
+  changeBoxWarn: { backgroundColor: colors.dangerSurface },
+  utangPreviewOk: { backgroundColor: colors.warningSurface },
+  changeLabel: { fontSize: 14, fontWeight: '700', color: colors.text },
+  utangLimitSub: { fontSize: 11, color: colors.secondaryText, marginTop: 2 },
   changeValue: { fontSize: 22, fontWeight: '900' },
-  changeOkText: { color: '#059669' },
-  changeWarnText: { color: '#DC2626' },
+  changeOkText: { color: colors.success },
+  changeWarnText: { color: colors.danger },
+  utangPreviewText: { color: colors.warning },
   utangSection: { marginBottom: 8 },
   utangHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  addSukiLink: { fontSize: 13, fontWeight: '800', color: '#0F766E' },
+  addSukiLink: { fontSize: 13, fontWeight: '800', color: colors.primary },
   quickSukiBox: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: colors.mutedSurface,
     borderRadius: 12,
     padding: 10,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: colors.border,
     marginBottom: 8,
   },
   saveSukiBtn: {
-    backgroundColor: '#0F766E',
+    backgroundColor: colors.primary,
     paddingHorizontal: 14,
     borderRadius: 10,
     justifyContent: 'center',
     marginBottom: 8,
   },
-  saveSukiText: { color: '#FFFFFF', fontWeight: '700', fontSize: 13 },
+  saveSukiText: { color: colors.primaryText, fontWeight: '700', fontSize: 13 },
   sukiChip: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: colors.mutedSurface,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: colors.border,
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 9,
   },
-  sukiChipActive: { backgroundColor: '#D97706', borderColor: '#D97706' },
-  sukiName: { fontSize: 13, fontWeight: '800', color: '#0F172A' },
-  sukiBal: { fontSize: 11, color: '#64748B', marginTop: 2 },
+  sukiChipActive: { backgroundColor: colors.warningAction, borderColor: colors.warningAction },
+  sukiName: { fontSize: 13, fontWeight: '800', color: colors.text },
+  sukiBal: { fontSize: 11, color: colors.secondaryText, marginTop: 2 },
   noteInput: {
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: colors.border,
     borderRadius: 10,
     paddingHorizontal: 12,
     paddingVertical: 10,
     fontSize: 14,
-    color: '#0F172A',
+    color: colors.text,
     marginBottom: 8,
   },
   footer: {
@@ -475,29 +505,29 @@ const styles = StyleSheet.create({
     marginTop: 12,
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: '#E2E8F0',
+    borderTopColor: colors.border,
   },
   cancelBtn: {
     flex: 1,
     paddingVertical: 14,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: colors.border,
     alignItems: 'center',
   },
-  cancelText: { fontWeight: '700', color: '#334155' },
+  cancelText: { fontWeight: '700', color: colors.text },
   confirmBtn: {
     flex: 2,
     flexDirection: 'row',
     gap: 8,
     paddingVertical: 14,
     borderRadius: 12,
-    backgroundColor: '#059669',
+    backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  confirmBtnDisabled: { backgroundColor: '#94A3B8' },
-  confirmText: { fontWeight: '800', color: '#FFFFFF', fontSize: 15 },
+  confirmBtnDisabled: { backgroundColor: colors.secondaryText },
+  confirmText: { fontWeight: '800', color: colors.primaryText, fontSize: 15 },
 });
 
 export default PaymentModal;

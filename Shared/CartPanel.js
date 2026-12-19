@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   View,
   Text,
@@ -22,9 +22,12 @@ import {
 import { parkCurrentCart } from '../Redux/Actions/posActions';
 import { computeCartTotals, formatCurrency } from '../utils/posCalculations';
 import ProductImage from './ProductImage';
+import { useAppTheme } from '../Context/Store/AppTheme';
 
 const CartPanel = ({ onCheckoutPress, compact = false }) => {
   const dispatch = useDispatch();
+  const { colors } = useAppTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const cartState = useSelector((state) => state.cartItems);
   const currencySymbol = useSelector((state) => state.pos.settings?.currencySymbol || '₱');
   const [showAdjustments, setShowAdjustments] = useState(false);
@@ -84,7 +87,7 @@ const CartPanel = ({ onCheckoutPress, compact = false }) => {
               style={styles.qtyBtn}
               onPress={() => dispatch(decrementCartItem(item.productId))}
             >
-              <Ionicons name="remove" size={18} color="#111827" />
+              <Ionicons name="remove" size={18} color={colors.text} />
             </TouchableOpacity>
             <Text style={styles.qtyText}>{item.quantity}</Text>
             <TouchableOpacity
@@ -92,7 +95,11 @@ const CartPanel = ({ onCheckoutPress, compact = false }) => {
               disabled={atStockCap}
               onPress={() => dispatch(incrementCartItem(item.productId))}
             >
-              <Ionicons name="add" size={18} color={atStockCap ? '#9CA3AF' : '#111827'} />
+              <Ionicons
+                name="add"
+                size={18}
+                color={atStockCap ? colors.secondaryText : colors.text}
+              />
             </TouchableOpacity>
           </View>
 
@@ -104,7 +111,7 @@ const CartPanel = ({ onCheckoutPress, compact = false }) => {
               onPress={() => dispatch(removeFromCart(item.productId))}
               style={styles.removeBtn}
             >
-              <Ionicons name="trash-outline" size={16} color="#DC2626" />
+              <Ionicons name="trash-outline" size={16} color={colors.danger} />
             </TouchableOpacity>
           </View>
         </View>
@@ -165,14 +172,14 @@ const CartPanel = ({ onCheckoutPress, compact = false }) => {
         {totals.items.length > 0 && (
           <View style={styles.headerActions}>
             <TouchableOpacity style={styles.holdBtn} onPress={handleParkCart}>
-              <Ionicons name="pause-circle-outline" size={16} color="#B45309" />
+              <Ionicons name="pause-circle-outline" size={16} color={colors.warning} />
               <Text style={styles.holdText}>Hold</Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={styles.adjustToggle}
               onPress={() => setShowAdjustments((prev) => !prev)}
             >
-              <Ionicons name="options-outline" size={16} color="#0F766E" />
+              <Ionicons name="options-outline" size={16} color={colors.primary} />
               <Text style={styles.adjustText}>Disc/Tax</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.clearBtn} onPress={() => dispatch(clearCart())}>
@@ -226,6 +233,7 @@ const CartPanel = ({ onCheckoutPress, compact = false }) => {
               }
               keyboardType="decimal-pad"
               placeholder="0"
+              placeholderTextColor={colors.secondaryText}
             />
           </View>
 
@@ -258,6 +266,7 @@ const CartPanel = ({ onCheckoutPress, compact = false }) => {
               }
               keyboardType="decimal-pad"
               placeholder="0"
+              placeholderTextColor={colors.secondaryText}
             />
           </View>
         </View>
@@ -265,7 +274,7 @@ const CartPanel = ({ onCheckoutPress, compact = false }) => {
 
       {totals.items.length === 0 ? (
         <View style={styles.emptyBox}>
-          <Ionicons name="barcode-outline" size={46} color="#9CA3AF" />
+          <Ionicons name="barcode-outline" size={46} color={colors.secondaryText} />
           <Text style={styles.emptyTitle}>Your cart is empty</Text>
           <Text style={styles.emptySub}>
             Scan a barcode or select a product.
@@ -291,7 +300,7 @@ const CartPanel = ({ onCheckoutPress, compact = false }) => {
         {totals.tierSavingsTotal > 0 && (
           <View style={styles.summaryRow}>
             <Text style={styles.summaryLabel}>Bundle Savings</Text>
-            <Text style={[styles.summaryValue, { color: '#059669' }]}>
+            <Text style={[styles.summaryValue, { color: colors.success }]}>
               -{formatCurrency(totals.tierSavingsTotal, currencySymbol)}
             </Text>
           </View>
@@ -302,7 +311,7 @@ const CartPanel = ({ onCheckoutPress, compact = false }) => {
               Discount{' '}
               {cartState.discountType === 'percent' ? `(${cartState.discountValue}%)` : ''}
             </Text>
-            <Text style={[styles.summaryValue, { color: '#DC2626' }]}>
+            <Text style={[styles.summaryValue, { color: colors.danger }]}>
               -{formatCurrency(totals.discountAmount, currencySymbol)}
             </Text>
           </View>
@@ -328,8 +337,12 @@ const CartPanel = ({ onCheckoutPress, compact = false }) => {
           disabled={totals.items.length === 0}
           onPress={() => onCheckoutPress(totals)}
         >
-          <Ionicons name="wallet-outline" size={22} color="#FFFFFF" />
-          <Text style={styles.payText}>
+          <Ionicons
+            name="wallet-outline"
+            size={22}
+            color={totals.items.length === 0 ? colors.secondaryText : colors.primaryText}
+          />
+          <Text style={[styles.payText, totals.items.length === 0 && { color: colors.secondaryText }]}>
             Checkout • {formatCurrency(totals.total, currencySymbol)}
           </Text>
         </TouchableOpacity>
@@ -338,13 +351,13 @@ const CartPanel = ({ onCheckoutPress, compact = false }) => {
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: colors.border,
     overflow: 'hidden',
   },
   topHeader: {
@@ -354,11 +367,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
-    backgroundColor: '#F8FAFC',
+    borderBottomColor: colors.border,
+    backgroundColor: colors.mutedSurface,
   },
-  headerTitle: { fontSize: 17, fontWeight: '800', color: '#0F172A' },
-  headerSub: { fontSize: 12, color: '#64748B', marginTop: 1, fontWeight: '600' },
+  headerTitle: { fontSize: 17, fontWeight: '800', color: colors.text },
+  headerSub: { fontSize: 12, color: colors.secondaryText, marginTop: 1, fontWeight: '600' },
   headerActions: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   holdBtn: {
     flexDirection: 'row',
@@ -367,9 +380,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 8,
-    backgroundColor: '#FEF3C7',
+    backgroundColor: colors.warningSurface,
   },
-  holdText: { fontSize: 12, fontWeight: '800', color: '#B45309' },
+  holdText: { fontSize: 12, fontWeight: '800', color: colors.warning },
   adjustToggle: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -377,46 +390,46 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 8,
-    backgroundColor: '#CCFBF1',
+    backgroundColor: colors.primarySurface,
   },
-  adjustText: { fontSize: 12, fontWeight: '700', color: '#0F766E' },
+  adjustText: { fontSize: 12, fontWeight: '700', color: colors.primary },
   clearBtn: {
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 8,
-    backgroundColor: '#FEE2E2',
+    backgroundColor: colors.dangerSurface,
   },
-  clearText: { fontSize: 12, fontWeight: '700', color: '#DC2626' },
+  clearText: { fontSize: 12, fontWeight: '700', color: colors.danger },
   adjustBox: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: colors.mutedSurface,
     paddingHorizontal: 12,
     paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: colors.border,
     gap: 8,
   },
   adjustRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  adjustLabel: { fontSize: 12, fontWeight: '600', color: '#374151', width: 64 },
+  adjustLabel: { fontSize: 12, fontWeight: '600', color: colors.text, width: 64 },
   modeChip: {
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 6,
     borderWidth: 1,
-    borderColor: '#D1D5DB',
-    backgroundColor: '#FFFFFF',
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
   },
-  modeChipActive: { backgroundColor: '#0F766E', borderColor: '#0F766E' },
-  modeChipText: { fontSize: 12, fontWeight: '700', color: '#374151' },
-  modeChipTextActive: { color: '#FFFFFF' },
+  modeChipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+  modeChipText: { fontSize: 12, fontWeight: '700', color: colors.text },
+  modeChipTextActive: { color: colors.primaryText },
   smallInput: {
     flex: 1,
     minWidth: 54,
     borderWidth: 1,
-    borderColor: '#D1D5DB',
+    borderColor: colors.border,
     borderRadius: 6,
     paddingHorizontal: 8,
     paddingVertical: 4,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     fontSize: 13,
     textAlign: 'right',
   },
@@ -424,7 +437,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: colors.border,
     gap: 6,
   },
   lineMainRow: {
@@ -439,32 +452,32 @@ const styles = StyleSheet.create({
     paddingLeft: 4,
   },
   tierBadge: {
-    backgroundColor: '#DCFCE7',
+    backgroundColor: colors.successSurface,
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 8,
   },
-  tierBadgeText: { fontSize: 11, fontWeight: '700', color: '#15803D' },
+  tierBadgeText: { fontSize: 11, fontWeight: '700', color: colors.success },
   optionPill: {
-    backgroundColor: '#F1F5F9',
+    backgroundColor: colors.mutedSurface,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: colors.border,
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 8,
   },
-  optionPillActive: { backgroundColor: '#0F766E', borderColor: '#0F766E' },
-  optionPillWarn: { backgroundColor: '#FEF3C7', borderColor: '#F59E0B' },
-  optionPillText: { fontSize: 11, fontWeight: '700', color: '#334155' },
-  optionPillTextActive: { color: '#FFFFFF' },
-  optionPillWarnText: { color: '#B45309' },
-  thumb: { width: 40, height: 40, borderRadius: 8, backgroundColor: '#F8FAFC' },
-  itemName: { fontSize: 15, fontWeight: '700', color: '#0F172A' },
-  itemMeta: { fontSize: 11, color: '#64748B', marginTop: 2 },
+  optionPillActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+  optionPillWarn: { backgroundColor: colors.warningSurface, borderColor: colors.warning },
+  optionPillText: { fontSize: 11, fontWeight: '700', color: colors.text },
+  optionPillTextActive: { color: colors.primaryText },
+  optionPillWarnText: { color: colors.warning },
+  thumb: { width: 40, height: 40, borderRadius: 8, backgroundColor: colors.mutedSurface },
+  itemName: { fontSize: 15, fontWeight: '700', color: colors.text },
+  itemMeta: { fontSize: 11, color: colors.secondaryText, marginTop: 2 },
   qtyWrap: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F1F5F9',
+    backgroundColor: colors.mutedSurface,
     borderRadius: 10,
     padding: 3,
   },
@@ -472,7 +485,7 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 8,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -482,10 +495,10 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontWeight: '800',
     fontSize: 14,
-    color: '#0F172A',
+    color: colors.text,
   },
   lineRight: { alignItems: 'flex-end', minWidth: 74 },
-  lineTotal: { fontSize: 15, fontWeight: '800', color: '#0F172A' },
+  lineTotal: { fontSize: 15, fontWeight: '800', color: colors.text },
   removeBtn: { paddingTop: 4 },
   emptyBox: {
     flex: 1,
@@ -494,21 +507,21 @@ const styles = StyleSheet.create({
     padding: 24,
     minHeight: 180,
   },
-  emptyTitle: { fontSize: 16, fontWeight: '700', color: '#334155', marginTop: 10 },
-  emptySub: { fontSize: 12, color: '#64748B', textAlign: 'center', marginTop: 4 },
+  emptyTitle: { fontSize: 16, fontWeight: '700', color: colors.text, marginTop: 10 },
+  emptySub: { fontSize: 12, color: colors.secondaryText, textAlign: 'center', marginTop: 4 },
   summaryBox: {
     padding: 14,
     borderTopWidth: 1,
-    borderTopColor: '#E2E8F0',
-    backgroundColor: '#F8FAFC',
+    borderTopColor: colors.border,
+    backgroundColor: colors.mutedSurface,
   },
   summaryRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     marginBottom: 4,
   },
-  summaryLabel: { fontSize: 13, color: '#475569' },
-  summaryValue: { fontSize: 13, fontWeight: '700', color: '#0F172A' },
+  summaryLabel: { fontSize: 13, color: colors.secondaryText },
+  summaryValue: { fontSize: 13, fontWeight: '700', color: colors.text },
   totalRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -516,22 +529,22 @@ const styles = StyleSheet.create({
     marginTop: 6,
     paddingTop: 8,
     borderTopWidth: 1,
-    borderTopColor: '#CBD5E1',
+    borderTopColor: colors.border,
     marginBottom: 12,
   },
-  totalLabel: { fontSize: 16, fontWeight: '800', color: '#0F172A' },
-  totalValue: { fontSize: 24, fontWeight: '900', color: '#0F766E' },
+  totalLabel: { fontSize: 16, fontWeight: '800', color: colors.text },
+  totalValue: { fontSize: 24, fontWeight: '900', color: colors.primary },
   payBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: '#0F766E',
+    backgroundColor: colors.primary,
     paddingVertical: 15,
     borderRadius: 14,
   },
-  payBtnDisabled: { backgroundColor: '#94A3B8' },
-  payText: { color: '#FFFFFF', fontSize: 16, fontWeight: '800' },
+  payBtnDisabled: { backgroundColor: colors.mutedSurface },
+  payText: { color: colors.primaryText, fontSize: 16, fontWeight: '800' },
 });
 
 export default CartPanel;

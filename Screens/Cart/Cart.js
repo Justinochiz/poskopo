@@ -1,4 +1,4 @@
-import React, { useState, useContext, useRef } from 'react';
+import React, { useState, useContext, useRef, useMemo } from 'react';
 import {
   View,
   Text,
@@ -27,9 +27,12 @@ import {
 import { computeCartTotals, formatCurrency, getCategoryId } from '../../utils/posCalculations';
 import { filterProductsForCatalog } from '../../utils/posSearch';
 import ProductImage from '../../Shared/ProductImage';
+import { useAppTheme } from '../../Context/Store/AppTheme';
 
 const Cart = () => {
   const dispatch = useDispatch();
+  const { colors } = useAppTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const authContext = useContext(AuthGlobal);
   const { width } = useWindowDimensions();
   const { products = [], categories = [] } = useSelector((state) => state.pos);
@@ -176,7 +179,7 @@ const Cart = () => {
           <Ionicons
             name={stock === 0 ? 'remove-circle-outline' : 'add-circle'}
             size={24}
-            color={stock === 0 ? '#9CA3AF' : '#0F766E'}
+            color={stock === 0 ? colors.secondaryText : colors.primary}
           />
         </View>
       </TouchableOpacity>
@@ -192,17 +195,17 @@ const Cart = () => {
             {visibleProducts.length} {visibleProducts.length === 1 ? 'product' : 'products'}
           </Text>
         </View>
-        <Ionicons name="grid-outline" size={20} color="#64748B" />
+        <Ionicons name="grid-outline" size={20} color={colors.secondaryText} />
       </View>
 
       <View style={styles.catalogSearchRow}>
-        <Ionicons name="search-outline" size={18} color="#64748B" />
+        <Ionicons name="search-outline" size={18} color={colors.secondaryText} />
         <TextInput
           style={styles.catalogSearchInput}
           value={catalogSearch}
           onChangeText={setCatalogSearch}
           placeholder="Search name, SKU, or barcode"
-          placeholderTextColor="#9CA3AF"
+          placeholderTextColor={colors.secondaryText}
           returnKeyType="search"
           accessibilityLabel="Search products by name, SKU, or barcode"
         />
@@ -212,7 +215,7 @@ const Cart = () => {
             accessibilityLabel="Clear product search"
             onPress={() => setCatalogSearch('')}
           >
-            <Ionicons name="close-circle" size={18} color="#9CA3AF" />
+            <Ionicons name="close-circle" size={18} color={colors.secondaryText} />
           </TouchableOpacity>
         )}
       </View>
@@ -244,7 +247,7 @@ const Cart = () => {
 
       {products.length === 0 ? (
         <View style={styles.catalogEmpty}>
-          <Ionicons name="cube-outline" size={34} color="#94A3B8" />
+          <Ionicons name="cube-outline" size={34} color={colors.secondaryText} />
           <Text style={styles.catalogEmptyTitle}>No products yet</Text>
           <Text style={styles.catalogEmptyText}>
             Products saved by your admin will appear here.
@@ -252,7 +255,7 @@ const Cart = () => {
         </View>
       ) : visibleProducts.length === 0 ? (
         <View style={styles.catalogEmpty}>
-          <Ionicons name="search-outline" size={30} color="#94A3B8" />
+          <Ionicons name="search-outline" size={30} color={colors.secondaryText} />
           <Text style={styles.catalogEmptyTitle}>No matching products</Text>
           <Text style={styles.catalogEmptyText}>Try another search or category.</Text>
         </View>
@@ -316,7 +319,7 @@ const Cart = () => {
             <Ionicons
               name="barcode-outline"
               size={18}
-              color={scanMode === 'hardware' ? '#FFFFFF' : '#0F766E'}
+              color={scanMode === 'hardware' ? colors.primaryText : colors.primary}
             />
             <Text
               style={[
@@ -341,7 +344,7 @@ const Cart = () => {
             <Ionicons
               name="camera-outline"
               size={18}
-              color={scanMode === 'camera' ? '#FFFFFF' : '#0F766E'}
+              color={scanMode === 'camera' ? colors.primaryText : colors.primary}
             />
             <Text
               style={[
@@ -365,7 +368,7 @@ const Cart = () => {
               autoFocus={Platform.OS === 'web'}
               returnKeyType="done"
               placeholder="Tap here, then scan barcode or SKU"
-              placeholderTextColor="#9CA3AF"
+              placeholderTextColor={colors.secondaryText}
             />
             <TouchableOpacity
               accessibilityRole="button"
@@ -456,22 +459,22 @@ const Cart = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: colors.background,
     padding: 12,
     gap: 10,
   },
   scannerCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: colors.border,
     padding: 10,
     gap: 8,
   },
-  scannerTitle: { fontSize: 14, fontWeight: '700', color: '#111827' },
+  scannerTitle: { fontSize: 14, fontWeight: '700', color: colors.text },
   scanOptions: { flexDirection: 'row', gap: 8 },
   scanOption: {
     flex: 1,
@@ -483,33 +486,33 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#CCFBF1',
-    backgroundColor: '#F0FDFA',
+    borderColor: colors.primarySurface,
+    backgroundColor: colors.mutedSurface,
   },
-  scanOptionActive: { backgroundColor: '#0F766E', borderColor: '#0F766E' },
-  scanOptionText: { color: '#0F766E', fontSize: 12, fontWeight: '700' },
-  scanOptionTextActive: { color: '#FFFFFF' },
+  scanOptionActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+  scanOptionText: { color: colors.primary, fontSize: 12, fontWeight: '700' },
+  scanOptionTextActive: { color: colors.primaryText },
   scanInputRow: { flexDirection: 'row', gap: 8 },
   scanInput: {
     flex: 1,
     height: 42,
     borderWidth: 1,
-    borderColor: '#D1D5DB',
+    borderColor: colors.border,
     borderRadius: 8,
     paddingHorizontal: 10,
-    backgroundColor: '#F9FAFB',
-    color: '#111827',
+    backgroundColor: colors.mutedSurface,
+    color: colors.text,
     fontSize: 13,
   },
   addScanButton: {
     minWidth: 54,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#0F766E',
+    backgroundColor: colors.primary,
     borderRadius: 8,
   },
-  addScanText: { color: '#FFFFFF', fontSize: 13, fontWeight: '700' },
-  scanHint: { color: '#6B7280', fontSize: 12 },
+  addScanText: { color: colors.primaryText, fontSize: 13, fontWeight: '700' },
+  scanHint: { color: colors.secondaryText, fontSize: 12 },
   workspace: { flex: 1, minHeight: 0, gap: 10 },
   workspaceWide: { flexDirection: 'row' },
   cartPanelWide: { flex: 1, minWidth: 0 },
@@ -517,7 +520,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     padding: 3,
     borderRadius: 9,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: colors.mutedSurface,
     gap: 4,
   },
   mobilePaneButton: {
@@ -527,16 +530,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: 7,
   },
-  mobilePaneButtonSelected: { backgroundColor: '#FFFFFF' },
-  mobilePaneButtonText: { color: '#475569', fontSize: 12, fontWeight: '700' },
-  mobilePaneButtonTextSelected: { color: '#0F766E' },
+  mobilePaneButtonSelected: { backgroundColor: colors.surface },
+  mobilePaneButtonText: { color: colors.secondaryText, fontSize: 12, fontWeight: '700' },
+  mobilePaneButtonTextSelected: { color: colors.primary },
   catalogPanel: {
     flex: 1,
     minHeight: 200,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: colors.border,
     overflow: 'hidden',
   },
   catalogPanelWide: { flex: 1.15 },
@@ -548,8 +551,8 @@ const styles = StyleSheet.create({
     paddingTop: 10,
     paddingBottom: 8,
   },
-  catalogTitle: { fontSize: 16, fontWeight: '800', color: '#0F172A' },
-  catalogSubtitle: { marginTop: 2, fontSize: 11, color: '#64748B' },
+  catalogTitle: { fontSize: 16, fontWeight: '800', color: colors.text },
+  catalogSubtitle: { marginTop: 2, fontSize: 11, color: colors.secondaryText },
   catalogSearchRow: {
     minHeight: 40,
     flexDirection: 'row',
@@ -559,11 +562,11 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     paddingHorizontal: 10,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: colors.border,
     borderRadius: 8,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: colors.mutedSurface,
   },
-  catalogSearchInput: { flex: 1, minWidth: 0, color: '#111827', fontSize: 13 },
+  catalogSearchInput: { flex: 1, minWidth: 0, color: colors.text, fontSize: 13 },
   categoryScroller: { height: 40, flexGrow: 0 },
   categoryList: { alignItems: 'flex-start', gap: 6, paddingHorizontal: 10, paddingBottom: 8 },
   categoryChip: {
@@ -572,13 +575,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 12,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: colors.border,
     borderRadius: 16,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
   },
-  categoryChipSelected: { borderColor: '#0F766E', backgroundColor: '#0F766E' },
-  categoryChipText: { color: '#475569', fontSize: 12, fontWeight: '700' },
-  categoryChipTextSelected: { color: '#FFFFFF' },
+  categoryChipSelected: { borderColor: colors.primary, backgroundColor: colors.primary },
+  categoryChipText: { color: colors.secondaryText, fontSize: 12, fontWeight: '700' },
+  categoryChipTextSelected: { color: colors.primaryText },
   productGrid: { padding: 10, paddingTop: 2 },
   productRow: { justifyContent: 'space-between', marginBottom: 8 },
   productTile: {
@@ -586,33 +589,33 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     padding: 9,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     borderRadius: 10,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
   },
   productTileDisabled: { opacity: 0.62 },
   productTileTop: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  productImage: { width: 38, height: 38, borderRadius: 7, backgroundColor: '#F1F5F9' },
+  productImage: { width: 38, height: 38, borderRadius: 7, backgroundColor: colors.mutedSurface },
   productDetails: { flex: 1, minWidth: 0 },
-  productName: { color: '#0F172A', fontSize: 12, fontWeight: '700' },
-  productCategory: { marginTop: 2, color: '#64748B', fontSize: 10 },
+  productName: { color: colors.text, fontSize: 12, fontWeight: '700' },
+  productCategory: { marginTop: 2, color: colors.secondaryText, fontSize: 10 },
   productTileBottom: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     marginTop: 8,
   },
-  productPrice: { color: '#0F766E', fontSize: 13, fontWeight: '800' },
-  productStock: { marginTop: 2, color: '#64748B', fontSize: 10 },
-  productStockEmpty: { color: '#B91C1C' },
+  productPrice: { color: colors.primary, fontSize: 13, fontWeight: '800' },
+  productStock: { marginTop: 2, color: colors.secondaryText, fontSize: 10 },
+  productStockEmpty: { color: colors.danger },
   catalogEmpty: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
     padding: 20,
   },
-  catalogEmptyTitle: { marginTop: 8, color: '#334155', fontSize: 14, fontWeight: '700' },
-  catalogEmptyText: { marginTop: 3, color: '#64748B', fontSize: 11, textAlign: 'center' },
+  catalogEmptyTitle: { marginTop: 8, color: colors.text, fontSize: 14, fontWeight: '700' },
+  catalogEmptyText: { marginTop: 3, color: colors.secondaryText, fontSize: 11, textAlign: 'center' },
 });
 
 export default Cart;
