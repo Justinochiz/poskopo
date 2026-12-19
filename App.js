@@ -6,13 +6,14 @@ import {
   Text,
   View,
 } from 'react-native';
-import { NavigationContainer } from '@react-navigation/native';
-import { Provider as PaperProvider } from 'react-native-paper';
+import { DarkTheme, DefaultTheme, NavigationContainer } from '@react-navigation/native';
+import { MD3DarkTheme, MD3LightTheme, Provider as PaperProvider } from 'react-native-paper';
 import { Provider } from 'react-redux';
 import Toast from 'react-native-toast-message';
 
 import Auth from './Context/Store/Auth';
 import AuthGlobal from './Context/Store/AuthGlobal';
+import { AppThemeProvider, useAppTheme } from './Context/Store/AppTheme';
 import store from './Redux/store';
 import Header from './Shared/Header';
 import Login from './Screens/User/Login';
@@ -21,12 +22,15 @@ import CashierNavigator from './Navigators/CashierNavigator';
 
 const AuthenticatedApp = () => {
   const auth = useContext(AuthGlobal);
+  const { colors } = useAppTheme();
 
   if (auth.loading) {
     return (
-      <View style={styles.centered}>
+      <View style={[styles.centered, { backgroundColor: colors.background }]}>
         <ActivityIndicator size="large" color="#0F766E" />
-        <Text style={styles.statusText}>Checking staff account...</Text>
+        <Text style={[styles.statusText, { color: colors.secondaryText }]}>
+          Checking staff account...
+        </Text>
       </View>
     );
   }
@@ -37,9 +41,9 @@ const AuthenticatedApp = () => {
 
   if (!auth.role) {
     return (
-      <View style={styles.centered}>
-        <Text style={styles.title}>Account not assigned</Text>
-        <Text style={styles.statusText}>
+      <View style={[styles.centered, { backgroundColor: colors.background }]}>
+        <Text style={[styles.title, { color: colors.text }]}>Account not assigned</Text>
+        <Text style={[styles.statusText, { color: colors.secondaryText }]}>
           {auth.error || 'Ask an administrator to assign an account role.'}
         </Text>
         <Pressable
@@ -55,16 +59,16 @@ const AuthenticatedApp = () => {
               });
             }
           }}
-          style={styles.signOutButton}
+          style={[styles.signOutButton, { backgroundColor: colors.primary }]}
         >
-          <Text style={styles.signOutText}>Sign out</Text>
+          <Text style={[styles.signOutText, { color: colors.primaryText }]}>Sign out</Text>
         </Pressable>
       </View>
     );
   }
 
   return (
-    <View style={styles.app}>
+    <View style={[styles.app, { backgroundColor: colors.background }]}>
       <Header />
       <View style={styles.dashboard}>
         {auth.role === 'admin' ? <Main /> : <CashierNavigator />}
@@ -73,17 +77,61 @@ const AuthenticatedApp = () => {
   );
 };
 
+const ThemedApplication = () => {
+  const { mode, colors, ready } = useAppTheme();
+  const paperTheme = mode === 'dark' ? MD3DarkTheme : MD3LightTheme;
+  const navigationTheme = mode === 'dark' ? DarkTheme : DefaultTheme;
+
+  if (!ready) {
+    return (
+      <View style={[styles.centered, { backgroundColor: colors.background }]}>
+        <ActivityIndicator size="large" color={colors.primary} />
+      </View>
+    );
+  }
+
+  return (
+    <Auth>
+      <PaperProvider
+        theme={{
+          ...paperTheme,
+          colors: {
+            ...paperTheme.colors,
+            primary: colors.primary,
+            background: colors.background,
+            surface: colors.surface,
+            onSurface: colors.text,
+            outline: colors.border,
+          },
+        }}
+      >
+        <NavigationContainer
+          theme={{
+            ...navigationTheme,
+            colors: {
+              ...navigationTheme.colors,
+              background: colors.background,
+              card: colors.surface,
+              text: colors.text,
+              border: colors.border,
+              primary: colors.primary,
+            },
+          }}
+        >
+          <AuthenticatedApp />
+        </NavigationContainer>
+        <Toast />
+      </PaperProvider>
+    </Auth>
+  );
+};
+
 export default function App() {
   return (
     <Provider store={store}>
-      <Auth>
-        <PaperProvider>
-          <NavigationContainer>
-            <AuthenticatedApp />
-          </NavigationContainer>
-          <Toast />
-        </PaperProvider>
-      </Auth>
+      <AppThemeProvider>
+        <ThemedApplication />
+      </AppThemeProvider>
     </Provider>
   );
 }

@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as FileSystem from 'expo-file-system/legacy';
+import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { Platform } from 'react-native';
 import mime from 'mime';
 import { decode } from 'base64-arraybuffer';
@@ -13,6 +14,7 @@ import {
 import { isSupabaseConfigured, supabase } from './supabaseClient';
 
 const PRODUCT_IMAGE_BUCKET = 'product-images';
+const MAX_PRODUCT_IMAGE_BYTES = 5 * 1024 * 1024;
 const seedCategoriesRaw = require('../assets/data/categories.json');
 const seedProductsRaw = require('../assets/data/products.json');
 
@@ -282,6 +284,15 @@ const readImageBytes = async (uri) => {
   return decode(base64);
 };
 
+const compressProductImage = async (uri, maxDimension, quality) => {
+  const context = ImageManipulator.manipulate(uri, {
+    maxWidth: maxDimension,
+    maxHeight: maxDimension,
+  });
+  const image = await context.renderAsync();
+  return image.saveAsync({ compress: quality, format: SaveFormat.JPEG });
+};
+
 const uploadProductImage = async (uri, productId) => {
   if (!isSupabaseConfigured() || !supabase) {
     throw new Error(
@@ -289,17 +300,26 @@ const uploadProductImage = async (uri, productId) => {
     );
   }
 
-  const contentType = mime.getType(uri.split(/[?#]/, 1)[0]) || 'image/jpeg';
-  if (!['image/jpeg', 'image/png', 'image/webp', 'image/avif'].includes(contentType)) {
+  const sourceType = mime.getType(uri.split(/[?#]/, 1)[0]) || 'image/jpeg';
+  if (!['image/jpeg', 'image/png', 'image/webp', 'image/avif'].includes(sourceType)) {
     throw new Error('Choose a JPEG, PNG, WebP, or AVIF product photo.');
   }
 
+  let optimized = await compressProductImage(uri, 1600, 0.72);
+  let bytes = await readImageBytes(optimized.uri);
+  if (bytes.byteLength > MAX_PRODUCT_IMAGE_BYTES) {
+    optimized = await compressProductImage(uri, 1000, 0.55);
+    bytes = await readImageBytes(optimized.uri);
+  }
+  if (bytes.byteLength > MAX_PRODUCT_IMAGE_BYTES) {
+    throw new Error('Product photo is still over the 5 MB upload limit after compression.');
+  }
+
+  const contentType = 'image/jpeg';
   const safeProductId = String(productId).replace(/[^a-zA-Z0-9_-]/g, '_');
-  const extension = mime.getExtension(contentType) || 'jpg';
   const assetId = `${safeProductId}/${Date.now()}-${Math.random()
     .toString(36)
-    .slice(2, 8)}.${extension}`;
-  const bytes = await readImageBytes(uri);
+    .slice(2, 8)}.jpg`;
   const { error } = await supabase.storage
     .from(PRODUCT_IMAGE_BUCKET)
     .upload(assetId, bytes, {

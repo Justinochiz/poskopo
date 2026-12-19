@@ -14,11 +14,13 @@ import { useDispatch, useSelector } from 'react-redux';
 import Toast from 'react-native-toast-message';
 import { resetDemoStore, updatePOSSettings } from '../Redux/Actions/posActions';
 import AuthGlobal from '../Context/Store/AuthGlobal';
+import { useAppTheme } from '../Context/Store/AppTheme';
 import TactilePressable from './TactilePressable';
 
 const Header = () => {
   const { width } = useWindowDimensions();
   const auth = useContext(AuthGlobal);
+  const { mode, colors, toggleTheme } = useAppTheme();
   const isAdmin = auth.role === 'admin';
   const dispatch = useDispatch();
   const { products, settings } = useSelector((state) => state.pos);
@@ -77,8 +79,27 @@ const Header = () => {
     }
   };
 
+  const handleToggleTheme = async () => {
+    try {
+      await toggleTheme();
+    } catch (error) {
+      Toast.show({
+        topOffset: 55,
+        type: 'error',
+        text1: 'Unable to save theme',
+        text2: error?.message || 'Please try again.',
+      });
+    }
+  };
+
   return (
-    <SafeAreaView edges={['top']} style={styles.safeArea}>
+    <SafeAreaView
+      edges={['top']}
+      style={[
+        styles.safeArea,
+        { backgroundColor: colors.surface, borderBottomColor: colors.border },
+      ]}
+    >
       <View style={styles.header}>
         <View style={styles.brandRow}>
           <Image
@@ -87,10 +108,10 @@ const Header = () => {
             style={styles.logo}
           />
           <View style={styles.brandCopy}>
-            <Text style={styles.brandTitle} numberOfLines={1}>
+            <Text style={[styles.brandTitle, { color: colors.text }]} numberOfLines={1}>
               {settings?.storeName || 'JAYs POS'}
             </Text>
-            <Text style={styles.brandSub} numberOfLines={1}>
+            <Text style={[styles.brandSub, { color: colors.secondaryText }]} numberOfLines={1}>
               {width < 380
                 ? isAdmin
                   ? 'Admin'
@@ -103,29 +124,42 @@ const Header = () => {
         </View>
 
         <View style={styles.rightRow}>
-          {lowStockCount > 0 && (
+          {lowStockCount > 0 && width >= 380 && (
             <View style={styles.alertPill}>
               <Ionicons name="warning-outline" size={14} color="#B45309" />
               <Text style={styles.alertText}>{lowStockCount} Low</Text>
             </View>
           )}
+          <TactilePressable
+            accessibilityRole="button"
+            accessibilityLabel={mode === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
+            hitSlop={4}
+            style={[styles.settingsBtn, { backgroundColor: colors.mutedSurface }]}
+            onPress={handleToggleTheme}
+          >
+            <Ionicons
+              name={mode === 'dark' ? 'moon-outline' : 'sunny-outline'}
+              size={20}
+              color={colors.text}
+            />
+          </TactilePressable>
           {isAdmin && (
             <TactilePressable
               accessibilityLabel="POS settings"
               hitSlop={4}
-              style={styles.settingsBtn}
+              style={[styles.settingsBtn, { backgroundColor: colors.mutedSurface }]}
               onPress={openSettings}
             >
-              <Ionicons name="settings-outline" size={20} color="#0F172A" />
+              <Ionicons name="settings-outline" size={20} color={colors.text} />
             </TactilePressable>
           )}
           <TactilePressable
             accessibilityLabel="Sign out"
             hitSlop={4}
-            style={styles.settingsBtn}
+            style={[styles.settingsBtn, { backgroundColor: colors.mutedSurface }]}
             onPress={handleSignOut}
           >
-            <Ionicons name="log-out-outline" size={20} color="#0F172A" />
+            <Ionicons name="log-out-outline" size={20} color={colors.text} />
           </TactilePressable>
         </View>
       </View>
@@ -137,32 +171,36 @@ const Header = () => {
         onRequestClose={() => setSettingsOpen(false)}
       >
         <View style={styles.backdrop}>
-          <View style={styles.modalCard}>
+          <View style={[styles.modalCard, { backgroundColor: colors.surface }]}>
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>POS Store Settings</Text>
+              <Text style={[styles.modalTitle, { color: colors.text }]}>POS Store Settings</Text>
               <TactilePressable onPress={() => setSettingsOpen(false)} hitSlop={8}>
-                <Ionicons name="close" size={22} color="#374151" />
+                <Ionicons name="close" size={22} color={colors.secondaryText} />
               </TactilePressable>
             </View>
 
-            <Text style={styles.label}>Store Name</Text>
+            <Text style={[styles.label, { color: colors.text }]}>Store Name</Text>
             <TextInput
-              style={styles.input}
+              style={[styles.input, { backgroundColor: colors.mutedSurface, borderColor: colors.border, color: colors.text }]}
               value={storeName}
               onChangeText={setStoreName}
             />
 
-            <Text style={styles.label}>Currency Symbol</Text>
+            <Text style={[styles.label, { color: colors.text }]}>Currency Symbol</Text>
             <View style={styles.currencyRow}>
               {['₱', '$', '€', '£'].map((sym) => (
                 <TactilePressable
                   key={sym}
-                  style={[styles.symChip, currency === sym && styles.symChipActive]}
+                  style={[
+                    styles.symChip,
+                    { backgroundColor: colors.surface, borderColor: colors.border },
+                    currency === sym && styles.symChipActive,
+                  ]}
                   onPress={() => setCurrency(sym)}
                 >
                   <Text
                     style={[
-                      styles.symText,
+                      [styles.symText, { color: colors.text }],
                       currency === sym && styles.symTextActive,
                     ]}
                   >
@@ -172,9 +210,9 @@ const Header = () => {
               ))}
             </View>
 
-            <Text style={styles.label}>Default Tax Rate (%)</Text>
+            <Text style={[styles.label, { color: colors.text }]}>Default Tax Rate (%)</Text>
             <TextInput
-              style={styles.input}
+              style={[styles.input, { backgroundColor: colors.mutedSurface, borderColor: colors.border, color: colors.text }]}
               value={taxRate}
               onChangeText={setTaxRate}
               keyboardType="decimal-pad"

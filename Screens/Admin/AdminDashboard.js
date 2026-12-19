@@ -29,9 +29,11 @@ import {
 import { printReportHtml } from '../../utils/printHelper';
 import AnimatedChartFill from '../../Shared/AnimatedChartFill';
 import TactilePressable from '../../Shared/TactilePressable';
+import { useAppTheme } from '../../Context/Store/AppTheme';
 
 const AdminDashboard = ({ onNavigateSection }) => {
   const navigation = useNavigation();
+  const { colors, mode } = useAppTheme();
   const { width } = useWindowDimensions();
   const isTablet = width >= 680;
   const compactChart = width < 400;
@@ -90,7 +92,7 @@ const AdminDashboard = ({ onNavigateSection }) => {
 
   return (
     <Animated.ScrollView
-      style={styles.scroll}
+      style={[styles.scroll, { backgroundColor: colors.background }]}
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
       onScroll={handleScroll}
@@ -155,15 +157,15 @@ const AdminDashboard = ({ onNavigateSection }) => {
       <View style={[styles.kpiGrid, isTablet && styles.kpiGridWide]}>
         <GlassCard style={styles.kpiCard}>
           <View style={styles.kpiHeader}>
-            <Text style={styles.kpiLabel}>Today's Revenue</Text>
+            <Text style={[styles.kpiLabel, { color: colors.secondaryText }]}>Today's Revenue</Text>
             <View style={[styles.kpiIcon, { backgroundColor: '#CCFBF1' }]}>
               <Ionicons name="cash-outline" size={18} color="#0F766E" />
             </View>
           </View>
-          <Text style={styles.kpiValue}>
+          <Text style={[styles.kpiValue, { color: colors.text }]}>
             {formatCurrency(todayReport.kpis.revenue, currencySymbol)}
           </Text>
-          <Text style={styles.kpiSub}>
+          <Text style={[styles.kpiSub, { color: colors.secondaryText }]}>
             All-time: {formatCurrency(allSalesReport.kpis.revenue, currencySymbol)} (
             {allSalesReport.kpis.receiptsCount} receipts)
           </Text>
@@ -171,15 +173,15 @@ const AdminDashboard = ({ onNavigateSection }) => {
 
         <GlassCard style={styles.kpiCard}>
           <View style={styles.kpiHeader}>
-            <Text style={styles.kpiLabel}>Est. Gross Profit</Text>
+            <Text style={[styles.kpiLabel, { color: colors.secondaryText }]}>Est. Gross Profit</Text>
             <View style={[styles.kpiIcon, { backgroundColor: '#DCFCE7' }]}>
               <Ionicons name="trending-up-outline" size={18} color="#15803D" />
             </View>
           </View>
-          <Text style={[styles.kpiValue, { color: '#15803D' }]}>
+          <Text style={[styles.kpiValue, { color: mode === 'dark' ? '#4ADE80' : '#15803D' }]}>
             {formatCurrency(allSalesReport.kpis.estimatedProfit, currencySymbol)}
           </Text>
-          <Text style={styles.kpiSub}>
+          <Text style={[styles.kpiSub, { color: colors.secondaryText }]}>
             Margin: {allSalesReport.kpis.profitMarginPct}% • Avg basket{' '}
             {formatCurrency(allSalesReport.kpis.avgOrderValue, currencySymbol)}
           </Text>
@@ -187,15 +189,15 @@ const AdminDashboard = ({ onNavigateSection }) => {
 
         <GlassCard style={styles.kpiCard}>
           <View style={styles.kpiHeader}>
-            <Text style={styles.kpiLabel}>Inventory Retail Value</Text>
+            <Text style={[styles.kpiLabel, { color: colors.secondaryText }]}>Inventory Retail Value</Text>
             <View style={[styles.kpiIcon, { backgroundColor: '#E0F2FE' }]}>
               <Ionicons name="cube-outline" size={18} color="#0369A1" />
             </View>
           </View>
-          <Text style={styles.kpiValue}>
+          <Text style={[styles.kpiValue, { color: colors.text }]}>
             {formatCurrency(invReport.summary.totalRetailValue, currencySymbol)}
           </Text>
-          <Text style={styles.kpiSub}>
+          <Text style={[styles.kpiSub, { color: colors.secondaryText }]}>
             Cost: {formatCurrency(invReport.summary.totalCostValue, currencySymbol)} •{' '}
             {invReport.summary.totalUnits} units
           </Text>
@@ -203,15 +205,15 @@ const AdminDashboard = ({ onNavigateSection }) => {
 
         <GlassCard style={styles.kpiCard}>
           <View style={styles.kpiHeader}>
-            <Text style={styles.kpiLabel}>Stock Alerts & Suppliers</Text>
+            <Text style={[styles.kpiLabel, { color: colors.secondaryText }]}>Stock Alerts & Suppliers</Text>
             <View style={[styles.kpiIcon, { backgroundColor: '#FEF3C7' }]}>
               <Ionicons name="warning-outline" size={18} color="#B45309" />
             </View>
           </View>
-          <Text style={[styles.kpiValue, { color: '#B45309' }]}>
+          <Text style={[styles.kpiValue, { color: mode === 'dark' ? '#FBBF24' : '#B45309' }]}>
             {invReport.summary.lowStockCount + invReport.summary.outOfStockCount} Alerts
           </Text>
-          <Text style={styles.kpiSub}>
+          <Text style={[styles.kpiSub, { color: colors.secondaryText }]}>
             {invReport.summary.outOfStockCount} out • {invReport.summary.lowStockCount} low •{' '}
             {suppliers.length} suppliers
           </Text>
@@ -224,11 +226,11 @@ const AdminDashboard = ({ onNavigateSection }) => {
         <GlassCard style={{ flex: 1.4 }}>
           <View style={styles.sectionHeader}>
             <View>
-              <Text style={styles.sectionTitle}>7-Day Sales Revenue</Text>
-              <Text style={styles.sectionSub}>Daily gross sales trend</Text>
+              <Text style={[styles.sectionTitle, { color: colors.text }]}>7-Day Sales Revenue</Text>
+              <Text style={[styles.sectionSub, { color: colors.secondaryText }]}>Daily gross sales trend</Text>
             </View>
             <TactilePressable onPress={() => onNavigateSection('sales_report')}>
-              <Text style={styles.linkText}>Full Report →</Text>
+              <Text style={[styles.linkText, { color: colors.primary }]}>Full Report →</Text>
             </TactilePressable>
           </View>
 
@@ -261,7 +263,11 @@ const AdminDashboard = ({ onNavigateSection }) => {
                     </View>
                   )}
                   <Text
-                    style={[styles.barAmount, compactChart && styles.barAmountCompact]}
+                    style={[
+                      styles.barAmount,
+                      { color: colors.secondaryText },
+                      compactChart && styles.barAmountCompact,
+                    ]}
                     numberOfLines={1}
                     accessibilityLabel={formatCurrency(day.total, currencySymbol)}
                   >
@@ -282,7 +288,7 @@ const AdminDashboard = ({ onNavigateSection }) => {
                       ]}
                     />
                   </View>
-                  <Text style={styles.barLabel}>{day.label}</Text>
+                  <Text style={[styles.barLabel, { color: colors.secondaryText }]}>{day.label}</Text>
                 </Pressable>
               );
             })}
@@ -290,8 +296,8 @@ const AdminDashboard = ({ onNavigateSection }) => {
         </GlassCard>
 
         <GlassCard style={{ flex: 1 }}>
-          <Text style={styles.sectionTitle}>Payment Mix</Text>
-          <Text style={styles.sectionSub}>Breakdown across completed receipts</Text>
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>Payment Mix</Text>
+          <Text style={[styles.sectionSub, { color: colors.secondaryText }]}>Breakdown across completed receipts</Text>
 
           <View style={{ marginTop: 14, gap: 12 }}>
             {paymentRows.map((p) => {
@@ -300,7 +306,10 @@ const AdminDashboard = ({ onNavigateSection }) => {
               return (
                 <Pressable
                   key={p.method}
-                  style={[styles.payChartRow, active && styles.payChartRowActive]}
+                  style={[
+                    styles.payChartRow,
+                    active && { backgroundColor: colors.mutedSurface },
+                  ]}
                   onHoverIn={() => setActiveChartKey(chartKey)}
                   onHoverOut={() => setActiveChartKey(null)}
                   onFocus={() => setActiveChartKey(chartKey)}
@@ -323,10 +332,10 @@ const AdminDashboard = ({ onNavigateSection }) => {
                     </View>
                   )}
                   <View style={styles.payRowTop}>
-                    <Text style={styles.payMethod}>
+                    <Text style={[styles.payMethod, { color: colors.text }]}>
                       {getPaymentMethodLabel(p.method)} ({p.count})
                     </Text>
-                    <Text style={styles.payTotal}>
+                    <Text style={[styles.payTotal, { color: colors.secondaryText }]}>
                       {formatCurrency(p.total, currencySymbol)} ({p.pct}%)
                     </Text>
                   </View>
@@ -354,29 +363,29 @@ const AdminDashboard = ({ onNavigateSection }) => {
         <GlassCard style={{ flex: 1 }}>
           <View style={styles.sectionHeader}>
             <View>
-              <Text style={styles.sectionTitle}>Top Sold Products</Text>
-              <Text style={styles.sectionSub}>Tap print to export individual product sheet</Text>
+              <Text style={[styles.sectionTitle, { color: colors.text }]}>Top Sold Products</Text>
+              <Text style={[styles.sectionSub, { color: colors.secondaryText }]}>Tap print to export individual product sheet</Text>
             </View>
             <TactilePressable onPress={() => onNavigateSection('sales_report')}>
-              <Text style={styles.linkText}>All Sold →</Text>
+              <Text style={[styles.linkText, { color: colors.primary }]}>All Sold →</Text>
             </TactilePressable>
           </View>
 
           {allSalesReport.soldProducts.length === 0 ? (
-            <Text style={styles.emptyNote}>No sales recorded yet. Complete a sale in POS.</Text>
+            <Text style={[styles.emptyNote, { color: colors.secondaryText }]}>No sales recorded yet. Complete a sale in POS.</Text>
           ) : (
             allSalesReport.soldProducts.slice(0, 5).map((item) => (
               <View key={item.productId} style={styles.listRow}>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.rowTitle} numberOfLines={1}>
+                  <Text style={[styles.rowTitle, { color: colors.text }]} numberOfLines={1}>
                     {item.name}
                   </Text>
-                  <Text style={styles.rowSub}>
+                  <Text style={[styles.rowSub, { color: colors.secondaryText }]}>
                     {item.qtySold} sold • Profit{' '}
                     {formatCurrency(item.estProfit, currencySymbol)}
                   </Text>
                 </View>
-                <Text style={styles.rowAmount}>
+                <Text style={[styles.rowAmount, { color: colors.primary }]}>
                   {formatCurrency(item.grossRevenue, currencySymbol)}
                 </Text>
                 <TactilePressable
@@ -393,26 +402,26 @@ const AdminDashboard = ({ onNavigateSection }) => {
         <GlassCard style={{ flex: 1 }}>
           <View style={styles.sectionHeader}>
             <View>
-              <Text style={styles.sectionTitle}>Low-Stock Restock Queue</Text>
-              <Text style={styles.sectionSub}>Items at or below reorder threshold</Text>
+              <Text style={[styles.sectionTitle, { color: colors.text }]}>Low-Stock Restock Queue</Text>
+              <Text style={[styles.sectionSub, { color: colors.secondaryText }]}>Items at or below reorder threshold</Text>
             </View>
             <TactilePressable onPress={() => onNavigateSection('bulk_restock')}>
-              <Text style={styles.linkText}>Bulk Restock →</Text>
+              <Text style={[styles.linkText, { color: colors.primary }]}>Bulk Restock →</Text>
             </TactilePressable>
           </View>
 
           {urgentLowStock.length === 0 ? (
-            <Text style={styles.emptyNote}>All inventory items are well stocked.</Text>
+            <Text style={[styles.emptyNote, { color: colors.secondaryText }]}>All inventory items are well stocked.</Text>
           ) : (
             urgentLowStock.map((p) => {
               const st = getStockStatus(p);
               return (
                 <View key={p.id} style={styles.listRow}>
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.rowTitle} numberOfLines={1}>
+                    <Text style={[styles.rowTitle, { color: colors.text }]} numberOfLines={1}>
                       {p.name}
                     </Text>
-                    <Text style={styles.rowSub}>
+                    <Text style={[styles.rowSub, { color: colors.secondaryText }]}>
                       SKU: {p.sku} • Threshold: {p.lowStockThreshold}
                     </Text>
                   </View>

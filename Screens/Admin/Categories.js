@@ -11,9 +11,11 @@ import { Ionicons } from '@expo/vector-icons';
 import { useDispatch, useSelector } from 'react-redux';
 import Toast from 'react-native-toast-message';
 import { removeCategory, saveCategory } from '../../Redux/Actions/posActions';
+import { useAppTheme } from '../../Context/Store/AppTheme';
 
 const Categories = () => {
   const dispatch = useDispatch();
+  const { colors } = useAppTheme();
   const categories = useSelector((state) => state.pos.categories);
   const [categoryName, setCategoryName] = useState('');
 
@@ -38,14 +40,22 @@ const Categories = () => {
   };
 
   return (
-    <View style={styles.screen}>
+    <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <View style={styles.addRow}>
         <TextInput
           value={categoryName}
           onChangeText={setCategoryName}
           onSubmitEditing={handleAdd}
           placeholder="New category name..."
-          style={styles.input}
+          style={[
+            styles.input,
+            {
+              backgroundColor: colors.surface,
+              borderColor: colors.border,
+              color: colors.text,
+            },
+          ]}
+          placeholderTextColor={colors.secondaryText}
         />
         <TouchableOpacity style={styles.addBtn} onPress={handleAdd}>
           <Ionicons name="add" size={20} color="#FFFFFF" />
@@ -58,8 +68,8 @@ const Categories = () => {
         keyExtractor={(item) => item.id}
         contentContainerStyle={{ gap: 8, paddingBottom: 24 }}
         renderItem={({ item }) => (
-          <View style={styles.item}>
-            <Text style={styles.itemName}>{item.name}</Text>
+          <View style={[styles.item, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+            <Text style={[styles.itemName, { color: colors.text }]}>{item.name}</Text>
             <TouchableOpacity onPress={() => handleDelete(item.id)}>
               <Ionicons name="trash-outline" size={20} color="#DC2626" />
             </TouchableOpacity>

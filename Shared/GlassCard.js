@@ -1,12 +1,16 @@
 import React from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
+import { useAppTheme } from '../Context/Store/AppTheme';
 
 const GlassCard = ({ children, style, dark = false, padded = true }) => {
+  const { mode } = useAppTheme();
+  const isDark = dark || mode === 'dark';
+
   return (
     <View
       style={[
         styles.base,
-        dark ? styles.dark : styles.light,
+        isDark ? styles.dark : styles.light,
         padded && styles.padded,
         Platform.OS === 'web' && styles.webGlass,
         style,

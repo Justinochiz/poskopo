@@ -6,7 +6,7 @@ import ProductCard from './ProductCard';
 import TactilePressable from '../../Shared/TactilePressable';
 import { MOTION_TOKENS } from '../../Shared/motionTokens';
 
-const ProductList = ({ item, columns = 2, index = 0 }) => {
+const ProductList = ({ item, cardWidth = 132, index = 0 }) => {
   const navigation = useNavigation();
   const reducedMotion = useReducedMotion();
   const entering = useMemo(() => {
@@ -16,15 +16,21 @@ const ProductList = ({ item, columns = 2, index = 0 }) => {
   }, [index, reducedMotion]);
 
   return (
-    <TactilePressable
-      entering={entering}
-      style={{ width: `${100 / columns}%`, minWidth: 0, paddingHorizontal: 3 }}
-      onPress={() => navigation.navigate('Product Detail', { item })}
+    <View
+      style={{
+        width: cardWidth + 6,
+        minWidth: 0,
+        paddingHorizontal: 3,
+      }}
     >
-      <View style={{ width: '100%', minWidth: 0 }}>
-        <ProductCard {...item} compact={columns >= 8} />
-      </View>
-    </TactilePressable>
+      <TactilePressable
+        entering={entering}
+        style={{ width: '100%', minWidth: 0 }}
+        onPress={() => navigation.navigate('Product Detail', { item })}
+      >
+        <ProductCard {...item} />
+      </TactilePressable>
+    </View>
   );
 };
 

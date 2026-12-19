@@ -4,9 +4,11 @@ import { useNavigation } from '@react-navigation/native';
 import { useSelector } from 'react-redux';
 import { formatCurrency } from '../../utils/posCalculations';
 import ProductImage from '../../Shared/ProductImage';
+import { useAppTheme } from '../../Context/Store/AppTheme';
 
 const SearchedProduct = ({ productsFiltered }) => {
   const navigation = useNavigation();
+  const { colors } = useAppTheme();
   const currencySymbol = useSelector((state) => state.pos.settings?.currencySymbol || '₱');
 
   return (
@@ -18,7 +20,7 @@ const SearchedProduct = ({ productsFiltered }) => {
           contentContainerStyle={{ padding: 10, gap: 8 }}
           renderItem={({ item }) => (
             <TouchableOpacity
-              style={styles.row}
+              style={[styles.row, { backgroundColor: colors.surface, borderColor: colors.border }]}
               onPress={() => navigation.navigate('Product Detail', { item })}
             >
               <ProductImage
@@ -27,12 +29,12 @@ const SearchedProduct = ({ productsFiltered }) => {
                 resizeMode="contain"
               />
               <View style={{ flex: 1 }}>
-                <Text style={styles.name}>{item.name}</Text>
-                <Text style={styles.meta}>
+                <Text style={[styles.name, { color: colors.text }]}>{item.name}</Text>
+                <Text style={[styles.meta, { color: colors.secondaryText }]}>
                   {item.barcode || item.sku} • Stock: {item.countInStock}
                 </Text>
               </View>
-              <Text style={styles.price}>
+              <Text style={[styles.price, { color: colors.primary }]}>
                 {formatCurrency(item.price, currencySymbol)}
               </Text>
             </TouchableOpacity>
@@ -40,7 +42,7 @@ const SearchedProduct = ({ productsFiltered }) => {
         />
       ) : (
         <View style={styles.center}>
-          <Text style={styles.emptyText}>No products match your search</Text>
+          <Text style={[styles.emptyText, { color: colors.secondaryText }]}>No products match your search</Text>
         </View>
       )}
     </View>

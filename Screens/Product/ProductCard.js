@@ -6,10 +6,12 @@ import { tryAddProductToCart } from '../../Redux/Actions/posActions';
 import { formatCurrency, getStockStatus } from '../../utils/posCalculations';
 import ProductImage from '../../Shared/ProductImage';
 import TactilePressable from '../../Shared/TactilePressable';
+import { useAppTheme } from '../../Context/Store/AppTheme';
 
 const ProductCard = (props) => {
-  const { name, price, image, countInStock, barcode, sku, compact = false } = props;
+  const { name, price, image, countInStock, unitLabel } = props;
   const dispatch = useDispatch();
+  const { colors } = useAppTheme();
   const currencySymbol = useSelector((state) => state.pos.settings?.currencySymbol || '₱');
   const stockStatus = getStockStatus(props);
 
@@ -38,7 +40,12 @@ const ProductCard = (props) => {
   };
 
   return (
-    <View style={[styles.container, compact && styles.compactContainer]}>
+    <View
+      style={[
+        styles.container,
+        { backgroundColor: colors.surface, borderColor: colors.border },
+      ]}
+    >
       <View style={[styles.stockPill, { backgroundColor: stockStatus.bg }]}>
         <Text
           style={[styles.stockText, { color: stockStatus.color }]}
@@ -50,28 +57,30 @@ const ProductCard = (props) => {
 
       <ProductImage uri={image} style={styles.image} resizeMode="contain" />
 
-      <Text style={[styles.title, compact && styles.compactTitle]} numberOfLines={2}>
+      <Text style={[styles.title, { color: colors.text }]} numberOfLines={2}>
         {name}
-      </Text>
-      <Text style={styles.code} numberOfLines={1}>
-        {barcode || sku || ''}
-      </Text>
-      <Text style={[styles.price, compact && styles.compactPrice]} numberOfLines={1}>
-        {formatCurrency(price, currencySymbol)}
       </Text>
 
       <View style={styles.actionSlot}>
-        {countInStock > 0 ? (
-          <TactilePressable style={styles.addBtn} onPress={handleAdd}>
-            <Text style={[styles.addBtnText, compact && styles.compactButtonText]} numberOfLines={1}>
-              Add to Cart
-            </Text>
-          </TactilePressable>
-        ) : (
-          <View style={styles.unavailable}>
-            <Text style={styles.unavailableText} numberOfLines={1}>Out of Stock</Text>
+        {!!unitLabel && (
+          <View style={styles.unitPill}>
+            <Text style={styles.unitText} numberOfLines={1}>{unitLabel}</Text>
           </View>
         )}
+        <View style={styles.priceRow}>
+          <Text style={[styles.price, { color: colors.primary }]} numberOfLines={1}>
+            {formatCurrency(price, currencySymbol)}
+          </Text>
+          {countInStock > 0 ? (
+            <TactilePressable style={styles.addBtn} onPress={handleAdd}>
+              <Text style={styles.addBtnText} numberOfLines={1}>Add</Text>
+            </TactilePressable>
+          ) : (
+            <View style={styles.unavailable}>
+              <Text style={styles.unavailableText} numberOfLines={1}>Out</Text>
+            </View>
+          )}
+        </View>
       </View>
     </View>
   );
@@ -79,30 +88,28 @@ const ProductCard = (props) => {
 
 const styles = StyleSheet.create({
   container: {
-    margin: 0,
-    flex: 1,
+    minHeight: 292,
     minWidth: 0,
-    padding: 10,
-    borderRadius: 12,
+    padding: 9,
+    borderRadius: 14,
     alignItems: 'stretch',
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
     borderColor: '#E2E8F0',
   },
-  compactContainer: { padding: 6 },
   stockPill: {
-    alignSelf: 'flex-end',
+    alignSelf: 'flex-start',
     flexShrink: 0,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 10,
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: 12,
   },
-  stockText: { fontSize: 10, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  stockText: { fontSize: 11, fontWeight: '700', fontVariant: ['tabular-nums'] },
   image: {
     width: '100%',
-    aspectRatio: 1,
-    marginVertical: 6,
-    borderRadius: 8,
+    height: 116,
+    marginVertical: 8,
+    borderRadius: 10,
     backgroundColor: '#F8FAFC',
   },
   title: {
@@ -111,48 +118,48 @@ const styles = StyleSheet.create({
     minHeight: 36,
     lineHeight: 18,
     fontWeight: '700',
-    fontSize: 14,
+    fontSize: 15,
     color: '#0F172A',
-    textAlign: 'center',
+    textAlign: 'left',
   },
-  compactTitle: { minHeight: 28, lineHeight: 14, fontSize: 11 },
-  code: {
-    width: '100%',
-    minWidth: 0,
-    height: 16,
-    fontSize: 11,
-    color: '#64748B',
-    marginTop: 2,
-    textAlign: 'center',
+  unitPill: {
+    alignSelf: 'flex-start',
+    maxWidth: '100%',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    marginBottom: 7,
+    borderRadius: 8,
+    backgroundColor: '#FEF3C7',
   },
+  unitText: { fontSize: 10, fontWeight: '700', color: '#78350F' },
   price: {
-    height: 24,
-    fontSize: 17,
+    flex: 1,
+    minWidth: 0,
+    fontSize: 16,
     fontWeight: '800',
     color: '#0F766E',
-    marginVertical: 6,
     fontVariant: ['tabular-nums'],
-    textAlign: 'center',
   },
-  compactPrice: { height: 20, fontSize: 14, marginVertical: 4 },
   actionSlot: { width: '100%', marginTop: 'auto' },
+  priceRow: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 38 },
   addBtn: {
-    width: '100%',
+    minWidth: 42,
     backgroundColor: '#0F766E',
-    height: 44,
+    height: 38,
     borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
+    paddingHorizontal: 7,
   },
-  addBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 13 },
-  compactButtonText: { fontSize: 11 },
+  addBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 12 },
   unavailable: {
-    width: '100%',
-    height: 44,
+    minWidth: 42,
+    height: 38,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 8,
     backgroundColor: '#FEF2F2',
+    paddingHorizontal: 6,
   },
   unavailableText: { color: '#B91C1C', fontWeight: '700', fontSize: 11, textAlign: 'center' },
 });

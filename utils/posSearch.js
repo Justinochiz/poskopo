@@ -1,3 +1,5 @@
+import { getCategoryId } from './posCalculations.js';
+
 const normalize = (value) => String(value ?? '').trim().toLowerCase();
 
 export const rankProductsForSearch = (products = [], query = '') => {
@@ -37,4 +39,18 @@ export const rankProductsForSearch = (products = [], query = '') => {
         normalize(a.product.name).localeCompare(normalize(b.product.name))
     )
     .map(({ product }) => product);
+};
+
+export const filterProductsForCatalog = (products = [], query = '', categoryId = 'all') => {
+  const categoryProducts =
+    categoryId === 'all'
+      ? products
+      : products.filter(
+          (product) =>
+            (product.categoryId || getCategoryId(product.category)) === categoryId
+        );
+
+  return normalize(query)
+    ? rankProductsForSearch(categoryProducts, query)
+    : categoryProducts;
 };

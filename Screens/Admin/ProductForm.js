@@ -16,13 +16,15 @@ import { useDispatch, useSelector } from 'react-redux';
 
 import BarcodeScannerModal from '../../Shared/BarcodeScannerModal';
 import ProductImage from '../../Shared/ProductImage';
-import { saveProduct } from '../../Redux/Actions/posActions';
+import { saveCategory, saveProduct } from '../../Redux/Actions/posActions';
 import { getCategoryId } from '../../utils/posCalculations';
+import { useAppTheme } from '../../Context/Store/AppTheme';
 
 const ProductForm = (props) => {
   const navigation = useNavigation();
   const dispatch = useDispatch();
   const categories = useSelector((state) => state.pos.categories);
+  const { colors } = useAppTheme();
 
   const editingItem = props.route?.params?.item || null;
 
@@ -38,6 +40,9 @@ const ProductForm = (props) => {
   const [image, setImage] = useState('');
   const [imageAssetId, setImageAssetId] = useState('');
   const [categoryId, setCategoryId] = useState('');
+  const [categoryName, setCategoryName] = useState('');
+  const [creatingCategory, setCreatingCategory] = useState(false);
+  const [savingCategory, setSavingCategory] = useState(false);
   const [isTingi, setIsTingi] = useState(false);
   const [unitLabel, setUnitLabel] = useState('pc');
   const [bulkUnitLabel, setBulkUnitLabel] = useState('');
@@ -76,10 +81,35 @@ const ProductForm = (props) => {
           .join(', ')
       );
       setExpirationDate(editingItem.expirationDate || '');
-    } else if (categories.length > 0 && !categoryId) {
+    }
+  }, [editingItem]);
+
+  useEffect(() => {
+    if (!editingItem && categories.length > 0 && !categoryId) {
       setCategoryId(categories[0].id);
     }
-  }, [editingItem, categories]);
+  }, [editingItem, categories, categoryId]);
+
+  const handleCreateCategory = async () => {
+    if (!categoryName.trim()) {
+      setError('Enter a category name first.');
+      return;
+    }
+
+    setSavingCategory(true);
+    setError('');
+    try {
+      const category = await dispatch(saveCategory(categoryName.trim()));
+      setCategoryId(category.id);
+      setCategoryName('');
+      setCreatingCategory(false);
+      Toast.show({ topOffset: 55, type: 'success', text1: 'Category added' });
+    } catch (categoryError) {
+      setError(categoryError?.message || 'Unable to add category.');
+    } finally {
+      setSavingCategory(false);
+    }
+  };
 
   const pickImage = async () => {
     setError('');
@@ -192,9 +222,15 @@ const ProductForm = (props) => {
     }
   };
 
+  const inputStyle = [styles.input, fieldStyle(colors)];
+  const labelStyle = [styles.label, { color: colors.text }];
+
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-      <Text style={styles.heading}>
+    <ScrollView
+      style={[styles.screen, { backgroundColor: colors.background }]}
+      contentContainerStyle={styles.content}
+    >
+      <Text style={[styles.heading, { color: colors.text }]}>
         {editingItem ? 'Edit Inventory Item' : 'New Inventory Item'}
       </Text>
 
@@ -224,13 +260,14 @@ const ProductForm = (props) => {
         </View>
       </View>
 
-      <Text style={styles.label}>Barcode (EAN / UPC / Code128)</Text>
+      <Text style={labelStyle}>Barcode (EAN / UPC / Code128)</Text>
       <View style={styles.barcodeRow}>
         <TextInput
-          style={[styles.input, { flex: 1 }]}
+          style={[inputStyle, { flex: 1 }]}
           value={barcode}
           onChangeText={setBarcode}
           placeholder="Scan or type barcode"
+          placeholderTextColor={colors.secondaryText}
         />
         <TouchableOpacity
           style={styles.scanBtn}
@@ -241,101 +278,160 @@ const ProductForm = (props) => {
         </TouchableOpacity>
       </View>
 
-      <Text style={styles.label}>SKU</Text>
+      <Text style={labelStyle}>SKU</Text>
       <TextInput
-        style={styles.input}
+        style={inputStyle}
         value={sku}
         onChangeText={setSku}
         placeholder="Auto-generated if left blank"
+        placeholderTextColor={colors.secondaryText}
       />
 
-      <Text style={styles.label}>Product Name *</Text>
+      <Text style={labelStyle}>Product Name *</Text>
       <TextInput
-        style={styles.input}
+        style={inputStyle}
         value={name}
         onChangeText={setName}
         placeholder="e.g. Wireless Mouse"
+        placeholderTextColor={colors.secondaryText}
       />
 
-      <Text style={styles.label}>Brand</Text>
+      <Text style={labelStyle}>Brand</Text>
       <TextInput
-        style={styles.input}
+        style={inputStyle}
         value={brand}
         onChangeText={setBrand}
         placeholder="Brand name"
+        placeholderTextColor={colors.secondaryText}
       />
 
       <View style={styles.twoCol}>
         <View style={{ flex: 1 }}>
-          <Text style={styles.label}>Selling Price *</Text>
+          <Text style={labelStyle}>Selling Price *</Text>
           <TextInput
-            style={styles.input}
+            style={inputStyle}
             value={price}
             onChangeText={setPrice}
             keyboardType="decimal-pad"
             placeholder="0.00"
+            placeholderTextColor={colors.secondaryText}
           />
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={styles.label}>Cost Price</Text>
+          <Text style={labelStyle}>Cost Price</Text>
           <TextInput
-            style={styles.input}
+            style={inputStyle}
             value={costPrice}
             onChangeText={setCostPrice}
             keyboardType="decimal-pad"
             placeholder="0.00"
+            placeholderTextColor={colors.secondaryText}
           />
         </View>
       </View>
 
       <View style={styles.twoCol}>
         <View style={{ flex: 1 }}>
-          <Text style={styles.label}>Stock Quantity *</Text>
+          <Text style={labelStyle}>Stock Quantity *</Text>
           <TextInput
-            style={styles.input}
+            style={inputStyle}
             value={countInStock}
             onChangeText={setCountInStock}
             keyboardType="number-pad"
             placeholder="0"
+            placeholderTextColor={colors.secondaryText}
           />
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={styles.label}>Low-Stock Alert At</Text>
+          <Text style={labelStyle}>Low-Stock Alert At</Text>
           <TextInput
-            style={styles.input}
+            style={inputStyle}
             value={lowStockThreshold}
             onChangeText={setLowStockThreshold}
             keyboardType="number-pad"
             placeholder="5"
+            placeholderTextColor={colors.secondaryText}
           />
         </View>
       </View>
 
-      <Text style={styles.label}>Category</Text>
-      <View style={styles.pickerWrap}>
+      <View style={styles.categoryHeading}>
+        <Text style={[styles.label, { color: colors.text }]}>Category</Text>
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={creatingCategory ? 'Cancel new category' : 'Create a category'}
+          style={styles.createCategoryToggle}
+          onPress={() => {
+            setCreatingCategory((value) => !value);
+            setCategoryName('');
+            setError('');
+          }}
+        >
+          <Ionicons
+            name={creatingCategory ? 'close-outline' : 'add-outline'}
+            size={17}
+            color={colors.primary}
+          />
+          <Text style={[styles.createCategoryText, { color: colors.primary }]}>
+            {creatingCategory ? 'Cancel' : 'New category'}
+          </Text>
+        </TouchableOpacity>
+      </View>
+      <View
+        style={[
+          styles.pickerWrap,
+          { backgroundColor: colors.surface, borderColor: colors.border },
+        ]}
+      >
         <Picker
           selectedValue={categoryId}
           onValueChange={(val) => setCategoryId(val)}
+          style={{ color: colors.text }}
         >
           {categories.map((c) => (
             <Picker.Item key={c.id} label={c.name} value={c.id} />
           ))}
         </Picker>
       </View>
+      {creatingCategory && (
+        <View style={styles.createCategoryRow}>
+          <TextInput
+            style={[styles.input, fieldStyle(colors), styles.categoryNameInput]}
+            value={categoryName}
+            onChangeText={setCategoryName}
+            placeholder="New category name"
+            placeholderTextColor={colors.secondaryText}
+            editable={!savingCategory}
+            returnKeyType="done"
+            onSubmitEditing={handleCreateCategory}
+          />
+          <TouchableOpacity
+            accessibilityRole="button"
+            disabled={savingCategory}
+            style={[styles.createCategoryButton, { backgroundColor: colors.primary }]}
+            onPress={handleCreateCategory}
+          >
+            <Text style={[styles.createCategoryButtonText, { color: colors.primaryText }]}>
+              {savingCategory ? 'Saving' : 'Add'}
+            </Text>
+          </TouchableOpacity>
+        </View>
+      )}
 
-      <Text style={styles.label}>Description</Text>
+      <Text style={[styles.label, { color: colors.text }]}>Description</Text>
       <TextInput
-        style={[styles.input, { minHeight: 72, textAlignVertical: 'top' }]}
+        style={[inputStyle, { minHeight: 72, textAlignVertical: 'top' }]}
         value={description}
         onChangeText={setDescription}
         multiline
         placeholder="Optional product details"
+        placeholderTextColor={colors.secondaryText}
       />
 
-      <View style={styles.toggleRow}>
+      <View style={[styles.toggleRow, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <View style={{ flex: 1 }}>
-          <Text style={styles.label}>Sell by Piece</Text>
-          <Text style={styles.helperText}>Enable piece and bundle pricing for this item.</Text>
+          <Text style={labelStyle}>Sell by Piece</Text>
+          <Text style={[styles.helperText, { color: colors.secondaryText }]}>Enable piece and bundle pricing for this item.</Text>
         </View>
         <TouchableOpacity
           accessibilityRole="switch"
@@ -351,71 +447,77 @@ const ProductForm = (props) => {
 
       <View style={styles.twoCol}>
         <View style={{ flex: 1 }}>
-          <Text style={styles.label}>Piece label</Text>
+          <Text style={labelStyle}>Piece label</Text>
           <TextInput
-            style={styles.input}
+            style={inputStyle}
             value={unitLabel}
             onChangeText={setUnitLabel}
             placeholder="pc"
+            placeholderTextColor={colors.secondaryText}
           />
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={styles.label}>Bulk label</Text>
+          <Text style={labelStyle}>Bulk label</Text>
           <TextInput
-            style={styles.input}
+            style={inputStyle}
             value={bulkUnitLabel}
             onChangeText={setBulkUnitLabel}
             placeholder="dozen / case"
+            placeholderTextColor={colors.secondaryText}
           />
         </View>
       </View>
       <View style={styles.twoCol}>
         <View style={{ flex: 1 }}>
-          <Text style={styles.label}>Pieces per bulk</Text>
+          <Text style={labelStyle}>Pieces per bulk</Text>
           <TextInput
-            style={styles.input}
+            style={inputStyle}
             value={unitsPerBulk}
             onChangeText={setUnitsPerBulk}
             keyboardType="number-pad"
             placeholder="1"
+            placeholderTextColor={colors.secondaryText}
           />
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={styles.label}>Bulk price (optional)</Text>
+          <Text style={labelStyle}>Bulk price (optional)</Text>
           <TextInput
-            style={styles.input}
+            style={inputStyle}
             value={bulkPrice}
             onChangeText={setBulkPrice}
             keyboardType="decimal-pad"
             placeholder="Auto: piece price × quantity"
+            placeholderTextColor={colors.secondaryText}
           />
         </View>
       </View>
-      <Text style={styles.label}>Bundle deals (quantity:price)</Text>
+      <Text style={labelStyle}>Bundle deals (quantity:price)</Text>
       <TextInput
-        style={styles.input}
+        style={inputStyle}
         value={priceTiersText}
         onChangeText={setPriceTiersText}
         placeholder="3:22, 5:35"
+        placeholderTextColor={colors.secondaryText}
       />
-      <Text style={styles.helperText}>Example: 3:22 means 3 pieces for ₱22.</Text>
-      <Text style={styles.label}>Expiration date (YYYY-MM-DD)</Text>
+      <Text style={[styles.helperText, { color: colors.secondaryText }]}>Example: 3:22 means 3 pieces for ₱22.</Text>
+      <Text style={labelStyle}>Expiration date (YYYY-MM-DD)</Text>
       <TextInput
-        style={styles.input}
+        style={inputStyle}
         value={expirationDate}
         onChangeText={setExpirationDate}
         placeholder="2026-12-31"
+        placeholderTextColor={colors.secondaryText}
         autoCapitalize="none"
       />
 
       {!!error && <Text style={styles.error}>{error}</Text>}
 
       <TouchableOpacity
-        style={styles.submitBtn}
+        style={[styles.submitBtn, { backgroundColor: colors.primary }]}
         disabled={saving}
         onPress={handleSubmit}
       >
-        <Text style={styles.submitText}>
+        <Text style={[styles.submitText, { color: colors.primaryText }]}>
           {saving ? 'Saving...' : editingItem ? 'Update Product' : 'Save Product'}
         </Text>
       </TouchableOpacity>
@@ -520,6 +622,36 @@ const styles = StyleSheet.create({
   toggleActive: { backgroundColor: '#0F766E', borderColor: '#0F766E' },
   toggleText: { color: '#334155', fontWeight: '700' },
   toggleTextActive: { color: '#FFFFFF' },
+  categoryHeading: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  createCategoryToggle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    minHeight: 40,
+    paddingHorizontal: 6,
+  },
+  createCategoryText: { fontSize: 12, fontWeight: '700' },
+  createCategoryRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 },
+  categoryNameInput: { flex: 1 },
+  createCategoryButton: {
+    minWidth: 68,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    borderRadius: 10,
+  },
+  createCategoryButtonText: { fontWeight: '700' },
+});
+
+const fieldStyle = (colors) => ({
+  backgroundColor: colors.surface,
+  borderColor: colors.border,
+  color: colors.text,
 });
 
 const parsePriceTiers = (value) => {

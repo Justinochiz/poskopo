@@ -25,6 +25,7 @@ import ProductContainer from '../Product/ProductContainer';
 import { getStockStatus } from '../../utils/posCalculations';
 import { bootstrapPOS } from '../../Redux/Actions/posActions';
 import TactilePressable from '../../Shared/TactilePressable';
+import { useAppTheme } from '../../Context/Store/AppTheme';
 
 const NAV_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', icon: 'speedometer-outline' },
@@ -40,6 +41,7 @@ const NAV_ITEMS = [
 
 const AdminConsole = () => {
   const { width } = useWindowDimensions();
+  const { colors, mode } = useAppTheme();
   const dispatch = useDispatch();
   const isWide = width >= 820;
   const drawerWidth = Math.min(width * 0.88, 320);
@@ -89,21 +91,21 @@ const AdminConsole = () => {
 
   const renderSidebarContent = () => (
     <View style={styles.sidebarInner}>
-      <View style={styles.sidebarBrand}>
-        <View style={styles.brandIcon}>
+      <View style={[styles.sidebarBrand, { borderBottomColor: colors.border }]}>
+        <View style={[styles.brandIcon, { backgroundColor: colors.mutedSurface }]}>
           <Ionicons name="shield-checkmark-outline" size={20} color="#0F766E" />
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={styles.brandTitle} numberOfLines={1}>
+          <Text style={[styles.brandTitle, { color: colors.text }]} numberOfLines={1}>
             {settings?.storeName || 'JAYs POS'}
           </Text>
-          <Text style={styles.brandSub}>Admin Menu</Text>
+          <Text style={[styles.brandSub, { color: colors.secondaryText }]}>Admin Menu</Text>
         </View>
         <TactilePressable
-          style={styles.hideBtn}
+          style={[styles.hideBtn, { backgroundColor: colors.mutedSurface }]}
           onPress={() => (isWide ? setSidebarVisible(false) : setMobileMenuOpen(false))}
         >
-          <Ionicons name="chevron-back" size={18} color="#475569" />
+          <Ionicons name="chevron-back" size={18} color={colors.secondaryText} />
         </TactilePressable>
       </View>
 
@@ -114,15 +116,18 @@ const AdminConsole = () => {
           return (
             <TactilePressable
               key={item.id}
-              style={[styles.navItem, active && styles.navItemActive]}
+              style={[
+                styles.navItem,
+                { backgroundColor: active ? colors.primary : 'transparent' },
+              ]}
               onPress={() => selectSection(item.id)}
             >
               <Ionicons
                 name={item.icon}
                 size={19}
-                color={active ? '#FFFFFF' : '#334155'}
+                color={active ? colors.primaryText : colors.text}
               />
-              <Text style={[styles.navLabel, active && styles.navLabelActive]}>
+              <Text style={[styles.navLabel, { color: active ? colors.primaryText : colors.text }]}>
                 {item.label}
               </Text>
               {badge && (
@@ -174,24 +179,36 @@ const AdminConsole = () => {
     NAV_ITEMS.find((n) => n.id === activeSection)?.label || 'Dashboard';
 
   return (
-    <View style={styles.canvas}>
+    <View style={[styles.canvas, { backgroundColor: colors.background }]}>
       {/* Soft ambient blobs for modern glassmorphism */}
-      <View pointerEvents="none" style={styles.blobTopRight} />
-      <View pointerEvents="none" style={styles.blobBottomLeft} />
+      <View pointerEvents="none" style={[styles.blobTopRight, mode === 'dark' && styles.darkBlob]} />
+      <View pointerEvents="none" style={[styles.blobBottomLeft, mode === 'dark' && styles.darkBlob]} />
 
       <View style={styles.layout}>
         {isWide && sidebarVisible && (
-          <View style={[styles.sidebar, Platform.OS === 'web' && styles.webGlass]}>
+          <View
+            style={[
+              styles.sidebar,
+              { backgroundColor: colors.surface, borderColor: colors.border },
+              Platform.OS === 'web' && styles.webGlass,
+            ]}
+          >
             {renderSidebarContent()}
           </View>
         )}
 
         <View style={styles.mainPane}>
           {/* Always-accessible 3-line (≡) Sidebar Toggle Top Bar */}
-          <View style={[styles.topActionBar, Platform.OS === 'web' && styles.webGlass]}>
+          <View
+            style={[
+              styles.topActionBar,
+              { backgroundColor: colors.surface, borderColor: colors.border },
+              Platform.OS === 'web' && styles.webGlass,
+            ]}
+          >
             <TactilePressable
               accessibilityLabel="Toggle admin sidebar"
-              style={styles.hamburgerBtn}
+              style={[styles.hamburgerBtn, { backgroundColor: colors.mutedSurface, borderColor: colors.border }]}
               onPress={handleToggleSidebar}
             >
               <View style={styles.threeLines}>
@@ -200,7 +217,7 @@ const AdminConsole = () => {
                 <View style={styles.line} />
               </View>
             </TactilePressable>
-            <Text style={styles.activeSectionTitle} numberOfLines={1}>
+            <Text style={[styles.activeSectionTitle, { color: colors.text }]} numberOfLines={1}>
               {activeTitle}
             </Text>
             {lowStockCount > 0 && activeSection !== 'bulk_restock' && width >= 520 && (
@@ -232,6 +249,7 @@ const AdminConsole = () => {
             style={[
               styles.drawerPanel,
               { width: drawerWidth },
+              { backgroundColor: colors.surface },
               Platform.OS === 'web' && styles.webGlass,
             ]}
           >
@@ -272,6 +290,7 @@ const styles = StyleSheet.create({
     borderRadius: 170,
     backgroundColor: 'rgba(59, 130, 246, 0.16)',
   },
+  darkBlob: { opacity: 0.18 },
   layout: { flex: 1, flexDirection: 'row' },
   sidebar: {
     width: 244,

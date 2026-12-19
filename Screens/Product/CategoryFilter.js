@@ -1,7 +1,10 @@
 import React from 'react';
 import { StyleSheet, TouchableOpacity, ScrollView, View, Text } from 'react-native';
+import { useAppTheme } from '../../Context/Store/AppTheme';
 
 const CategoryFilter = (props) => {
+  const { colors } = useAppTheme();
+
   return (
     <ScrollView
       horizontal
@@ -14,9 +17,19 @@ const CategoryFilter = (props) => {
             props.categoryFilter('all');
             props.setActive(-1);
           }}
-          style={[styles.chip, props.active === -1 ? styles.active : styles.inactive]}
+          style={[
+            styles.chip,
+            props.active === -1
+              ? { backgroundColor: colors.primary, borderColor: colors.primary }
+              : { backgroundColor: colors.surface, borderColor: colors.border },
+          ]}
         >
-          <Text style={[styles.text, props.active === -1 && styles.activeText]}>
+          <Text
+            style={[
+              styles.text,
+              { color: props.active === -1 ? colors.primaryText : colors.text },
+            ]}
+          >
             All
           </Text>
         </TouchableOpacity>
@@ -31,9 +44,19 @@ const CategoryFilter = (props) => {
                 props.categoryFilter(catId);
                 props.setActive(idx);
               }}
-              style={[styles.chip, isActive ? styles.active : styles.inactive]}
+              style={[
+                styles.chip,
+                isActive
+                  ? { backgroundColor: colors.primary, borderColor: colors.primary }
+                  : { backgroundColor: colors.surface, borderColor: colors.border },
+              ]}
             >
-              <Text style={[styles.text, isActive && styles.activeText]}>
+              <Text
+                style={[
+                  styles.text,
+                  { color: isActive ? colors.primaryText : colors.text },
+                ]}
+              >
                 {item.name}
               </Text>
             </TouchableOpacity>

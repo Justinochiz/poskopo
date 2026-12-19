@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
-const ProductImage = ({ uri, style, resizeMode = 'contain' }) => {
+const ProductImage = ({ uri, style, resizeMode = 'contain', retryable = true }) => {
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
@@ -16,7 +16,7 @@ const ProductImage = ({ uri, style, resizeMode = 'contain' }) => {
       <View style={[styles.fallback, style]}>
         <Ionicons name="cube-outline" size={22} color="#64748B" />
         <Text style={styles.fallbackText}>No photo</Text>
-        {Boolean(uri && failed) && (
+        {Boolean(uri && failed && retryable) && (
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Retry product photo"

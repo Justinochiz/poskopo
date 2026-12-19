@@ -8,11 +8,13 @@ import CartNavigator from './CartNavigator';
 import AdminNavigator from './AdminNavigator';
 import CartIcon from '../Shared/CartIcon';
 import { bootstrapPOS } from '../Redux/Actions/posActions';
+import { useAppTheme } from '../Context/Store/AppTheme';
 
 const Tab = createBottomTabNavigator();
 
 const Main = () => {
   const dispatch = useDispatch();
+  const { colors } = useAppTheme();
 
   useEffect(() => {
     dispatch(bootstrapPOS());
@@ -25,8 +27,13 @@ const Main = () => {
         headerShown: false,
         tabBarHideOnKeyboard: true,
         tabBarShowLabel: true,
-        tabBarActiveTintColor: '#0F766E',
-        tabBarInactiveTintColor: '#64748B',
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.secondaryText,
+        tabBarStyle: {
+          backgroundColor: colors.surface,
+          borderTopColor: colors.border,
+        },
+        sceneStyle: { backgroundColor: colors.background },
         tabBarLabelStyle: { fontSize: 11, fontWeight: '700' },
       }}
     >

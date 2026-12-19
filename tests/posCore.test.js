@@ -29,7 +29,10 @@ import {
   setCartDiscount,
   setCartTax,
 } from '../Redux/Actions/cartActions.js';
-import { rankProductsForSearch } from '../utils/posSearch.js';
+import {
+  filterProductsForCatalog,
+  rankProductsForSearch,
+} from '../utils/posSearch.js';
 
 const sampleProducts = [
   {
@@ -93,6 +96,22 @@ test('cashier search surfaces name prefixes from the first typed character', () 
   assert.deepEqual(
     rankProductsForSearch(products, 's').map((product) => product.id),
     ['soap', 'vinegar', 'sugar']
+  );
+});
+
+test('cashier catalog filters by category before matching product names and barcodes', () => {
+  const products = [
+    { id: 'soap', name: 'Safeguard', categoryId: 'hygiene', barcode: '4801' },
+    { id: 'soda', name: 'Soda', category: { id: 'drinks' }, barcode: '4802' },
+  ];
+
+  assert.deepEqual(
+    filterProductsForCatalog(products, '480', 'hygiene').map((product) => product.id),
+    ['soap']
+  );
+  assert.deepEqual(
+    filterProductsForCatalog(products, '', 'drinks').map((product) => product.id),
+    ['soda']
   );
 });
 
