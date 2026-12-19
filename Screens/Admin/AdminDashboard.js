@@ -155,7 +155,7 @@ const AdminDashboard = ({ onNavigateSection }) => {
 
       {/* KPI Glass Grid */}
       <View style={[styles.kpiGrid, isTablet && styles.kpiGridWide]}>
-        <GlassCard style={styles.kpiCard}>
+        <GlassCard style={[styles.kpiCard, isTablet && styles.kpiCardWide]}>
           <View style={styles.kpiHeader}>
             <Text style={[styles.kpiLabel, { color: colors.secondaryText }]}>Today's Revenue</Text>
             <View style={[styles.kpiIcon, { backgroundColor: '#CCFBF1' }]}>
@@ -171,7 +171,7 @@ const AdminDashboard = ({ onNavigateSection }) => {
           </Text>
         </GlassCard>
 
-        <GlassCard style={styles.kpiCard}>
+        <GlassCard style={[styles.kpiCard, isTablet && styles.kpiCardWide]}>
           <View style={styles.kpiHeader}>
             <Text style={[styles.kpiLabel, { color: colors.secondaryText }]}>Est. Gross Profit</Text>
             <View style={[styles.kpiIcon, { backgroundColor: '#DCFCE7' }]}>
@@ -187,7 +187,7 @@ const AdminDashboard = ({ onNavigateSection }) => {
           </Text>
         </GlassCard>
 
-        <GlassCard style={styles.kpiCard}>
+        <GlassCard style={[styles.kpiCard, isTablet && styles.kpiCardWide]}>
           <View style={styles.kpiHeader}>
             <Text style={[styles.kpiLabel, { color: colors.secondaryText }]}>Inventory Retail Value</Text>
             <View style={[styles.kpiIcon, { backgroundColor: '#E0F2FE' }]}>
@@ -203,7 +203,7 @@ const AdminDashboard = ({ onNavigateSection }) => {
           </Text>
         </GlassCard>
 
-        <GlassCard style={styles.kpiCard}>
+        <GlassCard style={[styles.kpiCard, isTablet && styles.kpiCardWide]}>
           <View style={styles.kpiHeader}>
             <Text style={[styles.kpiLabel, { color: colors.secondaryText }]}>Stock Alerts & Suppliers</Text>
             <View style={[styles.kpiIcon, { backgroundColor: '#FEF3C7' }]}>
@@ -223,14 +223,20 @@ const AdminDashboard = ({ onNavigateSection }) => {
       {/* Middle Analytics Row */}
       <ScrollReveal scrollY={scrollY}>
       <View style={[styles.twoColRow, isTablet && styles.twoColRowWide]}>
-        <GlassCard style={{ flex: 1.4 }}>
+        <GlassCard style={isTablet ? { flex: 1.4 } : undefined}>
           <View style={styles.sectionHeader}>
-            <View>
-              <Text style={[styles.sectionTitle, { color: colors.text }]}>7-Day Sales Revenue</Text>
-              <Text style={[styles.sectionSub, { color: colors.secondaryText }]}>Daily gross sales trend</Text>
+            <View style={styles.sectionHeaderCopy}>
+              <Text style={[styles.sectionTitle, { color: colors.text }]} numberOfLines={2}>
+                7-Day Sales Revenue
+              </Text>
+              <Text style={[styles.sectionSub, { color: colors.secondaryText }]} numberOfLines={2}>
+                Daily gross sales trend
+              </Text>
             </View>
-            <TactilePressable onPress={() => onNavigateSection('sales_report')}>
-              <Text style={[styles.linkText, { color: colors.primary }]}>Full Report →</Text>
+            <TactilePressable style={styles.sectionLink} onPress={() => onNavigateSection('sales_report')}>
+              <Text style={[styles.linkText, { color: colors.primary }]} numberOfLines={1}>
+                Full Report →
+              </Text>
             </TactilePressable>
           </View>
 
@@ -295,7 +301,7 @@ const AdminDashboard = ({ onNavigateSection }) => {
           </View>
         </GlassCard>
 
-        <GlassCard style={{ flex: 1 }}>
+        <GlassCard style={isTablet ? { flex: 1 } : undefined}>
           <Text style={[styles.sectionTitle, { color: colors.text }]}>Payment Mix</Text>
           <Text style={[styles.sectionSub, { color: colors.secondaryText }]}>Breakdown across completed receipts</Text>
 
@@ -360,14 +366,20 @@ const AdminDashboard = ({ onNavigateSection }) => {
       {/* Bottom Row: Top Sold Products + Low Stock Alerts */}
       <ScrollReveal scrollY={scrollY}>
       <View style={[styles.twoColRow, isTablet && styles.twoColRowWide]}>
-        <GlassCard style={{ flex: 1 }}>
+        <GlassCard style={isTablet ? { flex: 1 } : undefined}>
           <View style={styles.sectionHeader}>
-            <View>
-              <Text style={[styles.sectionTitle, { color: colors.text }]}>Top Sold Products</Text>
-              <Text style={[styles.sectionSub, { color: colors.secondaryText }]}>Tap print to export individual product sheet</Text>
+            <View style={styles.sectionHeaderCopy}>
+              <Text style={[styles.sectionTitle, { color: colors.text }]} numberOfLines={2}>
+                Top Sold Products
+              </Text>
+              <Text style={[styles.sectionSub, { color: colors.secondaryText }]} numberOfLines={2}>
+                Tap print to export individual product sheet
+              </Text>
             </View>
-            <TactilePressable onPress={() => onNavigateSection('sales_report')}>
-              <Text style={[styles.linkText, { color: colors.primary }]}>All Sold →</Text>
+            <TactilePressable style={styles.sectionLink} onPress={() => onNavigateSection('sales_report')}>
+              <Text style={[styles.linkText, { color: colors.primary }]} numberOfLines={1}>
+                All Sold →
+              </Text>
             </TactilePressable>
           </View>
 
@@ -376,16 +388,16 @@ const AdminDashboard = ({ onNavigateSection }) => {
           ) : (
             allSalesReport.soldProducts.slice(0, 5).map((item) => (
               <View key={item.productId} style={styles.listRow}>
-                <View style={{ flex: 1 }}>
+                <View style={styles.listCopy}>
                   <Text style={[styles.rowTitle, { color: colors.text }]} numberOfLines={1}>
                     {item.name}
                   </Text>
-                  <Text style={[styles.rowSub, { color: colors.secondaryText }]}>
+                  <Text style={[styles.rowSub, { color: colors.secondaryText }]} numberOfLines={2}>
                     {item.qtySold} sold • Profit{' '}
                     {formatCurrency(item.estProfit, currencySymbol)}
                   </Text>
                 </View>
-                <Text style={[styles.rowAmount, { color: colors.primary }]}>
+                <Text style={[styles.rowAmount, { color: colors.primary }]} numberOfLines={1}>
                   {formatCurrency(item.grossRevenue, currencySymbol)}
                 </Text>
                 <TactilePressable
@@ -399,14 +411,20 @@ const AdminDashboard = ({ onNavigateSection }) => {
           )}
         </GlassCard>
 
-        <GlassCard style={{ flex: 1 }}>
+        <GlassCard style={isTablet ? { flex: 1 } : undefined}>
           <View style={styles.sectionHeader}>
-            <View>
-              <Text style={[styles.sectionTitle, { color: colors.text }]}>Low-Stock Restock Queue</Text>
-              <Text style={[styles.sectionSub, { color: colors.secondaryText }]}>Items at or below reorder threshold</Text>
+            <View style={styles.sectionHeaderCopy}>
+              <Text style={[styles.sectionTitle, { color: colors.text }]} numberOfLines={2}>
+                Low-Stock Restock Queue
+              </Text>
+              <Text style={[styles.sectionSub, { color: colors.secondaryText }]} numberOfLines={2}>
+                Items at or below reorder threshold
+              </Text>
             </View>
-            <TactilePressable onPress={() => onNavigateSection('bulk_restock')}>
-              <Text style={[styles.linkText, { color: colors.primary }]}>Bulk Restock →</Text>
+            <TactilePressable style={styles.sectionLink} onPress={() => onNavigateSection('bulk_restock')}>
+              <Text style={[styles.linkText, { color: colors.primary }]} numberOfLines={1}>
+                Bulk Restock →
+              </Text>
             </TactilePressable>
           </View>
 
@@ -417,11 +435,11 @@ const AdminDashboard = ({ onNavigateSection }) => {
               const st = getStockStatus(p);
               return (
                 <View key={p.id} style={styles.listRow}>
-                  <View style={{ flex: 1 }}>
+                  <View style={styles.listCopy}>
                     <Text style={[styles.rowTitle, { color: colors.text }]} numberOfLines={1}>
                       {p.name}
                     </Text>
-                    <Text style={[styles.rowSub, { color: colors.secondaryText }]}>
+                    <Text style={[styles.rowSub, { color: colors.secondaryText }]} numberOfLines={2}>
                       SKU: {p.sku} • Threshold: {p.lowStockThreshold}
                     </Text>
                   </View>
@@ -502,7 +520,8 @@ const styles = StyleSheet.create({
   heroBtnGhostText: { fontWeight: '700', color: '#FFFFFF', fontSize: 13 },
   kpiGrid: { gap: 12 },
   kpiGridWide: { flexDirection: 'row', flexWrap: 'wrap' },
-  kpiCard: { flex: 1, minWidth: 210 },
+  kpiCard: { minWidth: 210 },
+  kpiCardWide: { flex: 1 },
   kpiHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -524,9 +543,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
+    gap: 8,
     marginBottom: 10,
   },
-  sectionTitle: { fontSize: 16, fontWeight: '800', color: '#0F172A' },
+  sectionHeaderCopy: { flex: 1, minWidth: 0 },
+  sectionLink: { flexShrink: 0, minHeight: 40, justifyContent: 'center' },
+  sectionTitle: { flexShrink: 1, fontSize: 16, fontWeight: '800', color: '#0F172A' },
   sectionSub: { fontSize: 12, color: '#64748B', marginTop: 2 },
   linkText: { fontSize: 12, fontWeight: '700', color: '#0F766E' },
   chartWrap: {
@@ -590,8 +612,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#0F172A',
     alignItems: 'flex-end',
   },
-  payMethod: { fontSize: 13, fontWeight: '700', color: '#1E293B' },
-  payTotal: { fontSize: 12, fontWeight: '700', color: '#475569' },
+  payMethod: { flex: 1, minWidth: 0, fontSize: 13, fontWeight: '700', color: '#1E293B' },
+  payTotal: { flexShrink: 0, marginLeft: 8, fontSize: 12, fontWeight: '700', color: '#475569', textAlign: 'right' },
   progressTrack: {
     height: 8,
     borderRadius: 6,
@@ -607,13 +629,17 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: 'rgba(226, 232, 240, 0.7)',
   },
+  listCopy: { flex: 1, minWidth: 0 },
   rowTitle: { fontSize: 14, fontWeight: '700', color: '#0F172A' },
   rowSub: { fontSize: 12, color: '#64748B', marginTop: 2 },
-  rowAmount: { fontSize: 14, fontWeight: '800', color: '#0F766E' },
+  rowAmount: { flexShrink: 0, minWidth: 70, textAlign: 'right', fontSize: 14, fontWeight: '800', color: '#0F766E' },
   printMiniBtn: {
-    padding: 7,
+    width: 40,
+    height: 40,
     borderRadius: 8,
     backgroundColor: '#CCFBF1',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   statusPill: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12 },
   statusText: { fontSize: 11, fontWeight: '700' },

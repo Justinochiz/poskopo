@@ -237,7 +237,10 @@ const Cart = () => {
               onPress={() => setSelectedCategory(categoryId)}
               style={[styles.categoryChip, selected && styles.categoryChipSelected]}
             >
-              <Text style={[styles.categoryChipText, selected && styles.categoryChipTextSelected]}>
+              <Text
+                style={[styles.categoryChipText, selected && styles.categoryChipTextSelected]}
+                numberOfLines={1}
+              >
                 {item.name}
               </Text>
             </TouchableOpacity>
@@ -567,13 +570,19 @@ const createStyles = (colors) => StyleSheet.create({
     backgroundColor: colors.mutedSurface,
   },
   catalogSearchInput: { flex: 1, minWidth: 0, color: colors.text, fontSize: 13 },
-  categoryScroller: { height: 40, flexGrow: 0 },
-  categoryList: { alignItems: 'flex-start', gap: 6, paddingHorizontal: 10, paddingBottom: 8 },
+  categoryScroller: { minHeight: 48, flexGrow: 0, marginBottom: 4 },
+  categoryList: {
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
   categoryChip: {
-    height: 32,
     alignSelf: 'flex-start',
     justifyContent: 'center',
     paddingHorizontal: 12,
+    paddingVertical: 6,
+    minHeight: 36,
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: 16,
@@ -582,7 +591,7 @@ const createStyles = (colors) => StyleSheet.create({
   categoryChipSelected: { borderColor: colors.primary, backgroundColor: colors.primary },
   categoryChipText: { color: colors.secondaryText, fontSize: 12, fontWeight: '700' },
   categoryChipTextSelected: { color: colors.primaryText },
-  productGrid: { padding: 10, paddingTop: 2 },
+  productGrid: { padding: 10, paddingTop: 4 },
   productRow: { justifyContent: 'space-between', marginBottom: 8 },
   productTile: {
     minHeight: 100,
